@@ -356,6 +356,14 @@ export interface EscrowDeal {
     approverName: string;
     approvedAt: string;
   }[];
+  gabbaiMultiSig?: {
+    required: boolean;
+    thresholdUSD: number;
+    gabbaiApprovedBy?: string;
+    gabbaiApprovedAt?: string;
+    treasurerApprovedBy?: string;
+    treasurerApprovedAt?: string;
+  };
   createdAt: string;
   updatedAt: string;
   auditLog: EscrowAuditEntry[];
@@ -801,5 +809,349 @@ export interface TorahEventProvider {
   verifiedDemo: boolean;
   createdAt: string;
 }
+
+/* ==================== PHASE 4 TYPES (MODULES T–Z) ==================== */
+
+/* Module T — STaM Manuscript AI/CV Pre-Check */
+export type ManuscriptAnomalyCategory =
+  | 'letter_touch_dveikus'
+  | 'hairline_break'
+  | 'faded_ink_zone'
+  | 'crown_tagin_check';
+
+export interface ManuscriptAnomaly {
+  id: string;
+  category: ManuscriptAnomalyCategory;
+  lineNumber: number;
+  xPercent: number;
+  yPercent: number;
+  widthPercent: number;
+  heightPercent: number;
+  confidence: number;
+  note: string;
+}
+
+export interface ManuscriptCheckResult {
+  id: string;
+  itemId?: string;
+  itemTitle?: string;
+  fileName: string;
+  mediaAssetId?: string;
+  presetKind: 'clean_mezuzah' | 'touch_flag_scan' | 'uploaded';
+  mode: 'demo_local' | 'fastapi_cv_live';
+  linesSegmented: number;
+  readabilityScore: number;
+  statusBadge: 'clean_precheck' | 'flags_for_magiah';
+  anomalies: ManuscriptAnomaly[];
+  reportDigest: string;
+  timestamp: string;
+}
+
+/* Module U — Home & Synagogue Kedusha Lifecycle, QR/NFC & Gemach */
+export type LifecycleArtifactKind = 'mezuzah' | 'tefillin' | 'megillah' | 'sefer_torah';
+export type LifecycleCheckStatus = 'up_to_date' | 'due_soon' | 'overdue';
+
+export interface LifecycleArtifact {
+  id: string;
+  label: string;
+  kind: LifecycleArtifactKind;
+  locationNote: string;
+  placementGuide: string;
+  linkedRegistryId?: string;
+  ownerName: string;
+  synagogueId?: string;
+  lastCheckedDate: string;
+  nextRecommendedCheckDate: string;
+  intervalMonths: number;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface GemachLoan {
+  id: string;
+  loanerType: 'mezuzah' | 'tefillin';
+  borrowerName: string;
+  city: string;
+  depositUSD: number;
+  startDate: string;
+  expectedReturnDate: string;
+  returnedDate?: string;
+  status: 'requested' | 'active_loan' | 'returned';
+  notes?: string;
+}
+
+/* Module V — Full Sefer Torah Commissioning Contract & 245-Column Journal */
+export type TorahScriptStyle = 'Beit Yosef' | 'Ari' | 'Sefaradi' | 'Vellish';
+export type TorahParchmentMaterial =
+  | 'Klaf Hand-Processed'
+  | 'Klaf Machine'
+  | 'Klaf Shlil'
+  | 'Gevil';
+export type TorahQuillType =
+  | 'Reed / Kaneh'
+  | 'Ceramic'
+  | 'Stainless Steel'
+  | 'Feather / Kulmus';
+
+export interface TorahCommissionTranche {
+  id: string;
+  bookId: TorahBookId | 'final_inspection';
+  label: string;
+  columnRange: string;
+  amountUSD: number;
+  completedColumns: number;
+  totalColumns: number;
+  sheetCompletedAt?: string;
+  computerCheckPassed: boolean;
+  magiahSignOffName?: string;
+  magiahSignedAt?: string;
+  status: 'pending' | 'in_progress' | 'awaiting_inspection' | 'released';
+}
+
+export interface TorahJournalEntry {
+  id: string;
+  columnNumber: number;
+  bookId: TorahBookId;
+  parashaRef: string;
+  mediaAssetIds: string[];
+  notes: string;
+  createdAt: string;
+}
+
+export interface TorahCommissionContract {
+  id: string;
+  buyerName: string;
+  synagogueOrFamily: string;
+  soferName: string;
+  soferId: string;
+  magiahName: string;
+  magiahId: string;
+  scriptStyle: TorahScriptStyle;
+  heightCm: number;
+  estimatedScrollWeightKg: number;
+  estimatedTikWeightKg?: number;
+  material: TorahParchmentMaterial;
+  inkNote: string;
+  quillType: TorahQuillType;
+  mikvehNote: string;
+  totalPriceUSD: number;
+  deliveryDeadline: string;
+  shippingPolicy: 'Hand-Carry Courier Recommended';
+  customsChecklistReady: boolean;
+  followUpSyncedToLifecycle: boolean;
+  tranches: TorahCommissionTranche[];
+  journalEntries: TorahJournalEntry[];
+  createdAt: string;
+}
+
+/* Module W — Trust Infrastructure */
+export interface SoferPassport {
+  id: string;
+  entityId: string;
+  fullName: string;
+  role: 'Sofer STaM' | 'Magiah' | 'Sofer & Magiah';
+  issuingAuthority: string;
+  city: string;
+  issuedDate: string;
+  expiresDate: string;
+  status: 'active' | 'expiring_soon' | 'expired';
+  specialties: string[];
+  verificationNote: string;
+  specimenTitle: string;
+  specimenScript: string;
+  specimenSampleLetters: string[];
+}
+
+export interface StolenScrollAlert {
+  id: string;
+  itemTitle: string;
+  category: StamCategory | 'Judaica';
+  sha256Fingerprint: string;
+  city: string;
+  reportedDate: string;
+  maskedReporterContact: string;
+  status: 'active_alert' | 'recovered';
+  notes: string;
+}
+
+export interface ProtectedChatMessage {
+  id: string;
+  dealId: string;
+  senderName: string;
+  senderRole: 'buyer' | 'seller' | 'inspector';
+  rawBody: string;
+  timestamp: string;
+}
+
+export interface LiveInspectionSlot {
+  id: string;
+  dealId: string;
+  itemId: string;
+  buyerName: string;
+  soferName: string;
+  scheduledDate: string;
+  timeSlotUTC: string;
+  videoRoomCode: string;
+  status: 'scheduled' | 'completed';
+  inspectionNote?: string;
+}
+
+/* Module X — Tax Receipts & Cross-Border Customs Compliance */
+export type TaxReceiptJurisdiction = 'il_sec46_2026' | 'us_501c3';
+
+export interface TaxReceiptDraft {
+  id: string;
+  jurisdiction: TaxReceiptJurisdiction;
+  organizationName: string;
+  organizationRegOrEin: string;
+  donorName: string;
+  donorIdOrCompanyNumber: string;
+  receiptNumber: string;
+  donationDate: string;
+  amountUSD: number;
+  paymentMethod: 'transfer' | 'card' | 'check_postdated' | 'non_cash';
+  postDatedCheckDue?: string;
+  postDatedCheckBankRef?: string;
+  taxAuthorityAllocationPlaceholder: string;
+  noGoodsServicesProvided: boolean;
+  nonCashDescription?: string;
+  estimatedCreditUSD: number;
+  createdAt: string;
+}
+
+export type CustomsCorridor =
+  | 'il_to_ge'
+  | 'il_to_eu'
+  | 'il_to_us'
+  | 'ge_to_il'
+  | 'us_eu_to_il';
+
+/* Module Y — Auctions, Offers, Split Payouts & Sold Comps */
+export interface OfferMessage {
+  id: string;
+  actor: string;
+  role: 'buyer' | 'seller';
+  amountUSD: number;
+  note: string;
+  status: 'pending' | 'countered' | 'accepted' | 'rejected';
+  timestamp: string;
+}
+
+export interface VipAuctionLot {
+  id: string;
+  itemId: string;
+  title: string;
+  category: string;
+  sellerName: string;
+  sellerId: string;
+  mode: 'open' | 'sealed_bid';
+  startingBidUSD: number;
+  currentTopBidUSD: number;
+  minIncrementUSD: number;
+  buyNowUSD?: number;
+  bidCount: number;
+  topBidderName?: string;
+  endsAtISO: string;
+  status: 'live' | 'accepted_escrow' | 'closed';
+  escrowDealId?: string;
+  offers: OfferMessage[];
+}
+
+export interface SoldCompPoint {
+  id: string;
+  category: StamCategory | JudaicaCategory;
+  label: string;
+  scriptOrMaterial: string;
+  minUSD: number;
+  medianUSD: number;
+  maxUSD: number;
+  sampleCount: number;
+}
+
+export interface SplitPayoutConfig {
+  grossSaleUSD: number;
+  magiahFeeUSD: number;
+  consignmentPercent: number;
+  platformFeePercent: number;
+  includeAutoMaaser10: boolean;
+}
+
+/* Module Z — Gabbai Portal, Specialists, Heirloom Vault & Notifications */
+export interface GabbaiAssetRecord {
+  id: string;
+  synagogueName: string;
+  title: string;
+  category: string;
+  inventoryLocation: string;
+  linkedRegistryId?: string;
+  linkedLifecycleId?: string;
+  insuredValueUSD: number;
+  conditionNote: string;
+}
+
+export interface SynagoguePlaque {
+  id: string;
+  plaqueKind: 'yahrzeit' | 'aliyah' | 'dedication';
+  honoreeName: string;
+  hebrewDateOrParasha: string;
+  donorFamily: string;
+  status: 'active' | 'pending_engraving';
+}
+
+export type SpecialistRole =
+  | 'magiah'
+  | 'torah_restorer'
+  | 'silversmith'
+  | 'tzitzit_inspector'
+  | 'antique_appraiser';
+
+export interface IndependentSpecialist {
+  id: string;
+  passportId?: string;
+  entityId: string;
+  fullName: string;
+  role: SpecialistRole;
+  city: string;
+  languages: string[];
+  turnAroundDays: string;
+  baseFeeUSD: number;
+  credentialsSummary: string;
+  verifiedDemo: boolean;
+}
+
+export interface HeirloomTransferEvent {
+  id: string;
+  fromOwner: string;
+  toHeirName: string;
+  relationship: string;
+  blessingNote: string;
+  transferDate: string;
+  handoverSha256: string;
+}
+
+export interface HeirloomRecord {
+  id: string;
+  title: string;
+  linkedRegistryId?: string;
+  category: string;
+  originalOriginNote: string;
+  familyStory: string;
+  mediaAssetIds: string[];
+  audioVideoNoteRef?: string;
+  currentCustodian: string;
+  transfers: HeirloomTransferEvent[];
+  createdAt: string;
+}
+
+export interface AppNotification {
+  id: string;
+  severity: 'urgent' | 'warning' | 'info' | 'success';
+  sourceModule: string;
+  title: string;
+  detail: string;
+  targetTab: ActiveTab;
+  timestamp: string;
+}
+
 
 

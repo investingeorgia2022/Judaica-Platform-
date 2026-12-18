@@ -1,4 +1,5 @@
 import type { MarketItem } from '../types';
+import { matchesTransliteratedQuery } from '../utils/searchUtils';
 
 export function searchRegistryRecord(
   items: MarketItem[],
@@ -18,9 +19,15 @@ export function searchRegistryRecord(
       const idMatch = item.id.toLowerCase() === clean || item.id.toLowerCase().includes(clean);
       const hashMatch =
         item.hash.toLowerCase().includes(clean) || item.shortHash.toLowerCase().includes(clean);
-      const titleMatch = item.title.toLowerCase().includes(clean);
       const skuMatch = item.sku?.toLowerCase().includes(clean);
-      return idMatch || hashMatch || titleMatch || Boolean(skuMatch);
+      if (idMatch || hashMatch || Boolean(skuMatch)) return true;
+      return matchesTransliteratedQuery(query, [
+        item.title,
+        item.category,
+        item.certifierName,
+        item.seller,
+      ]);
     }) ?? null
   );
 }
+

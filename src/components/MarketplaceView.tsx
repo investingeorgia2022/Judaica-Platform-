@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Eye,
+  Microscope,
   ScanLine,
   Search,
   ShieldCheck,
@@ -32,6 +33,8 @@ import { ItemVisualFrame, ResolvedAssetImage } from './ArtworkRenderer';
 import { SeasonalBanner } from './SeasonalBanner';
 import { InsuranceCalculator } from './InsuranceCalculator';
 import { DynamicFieldRenderer } from './DynamicFieldRenderer';
+import { matchesTransliteratedQuery } from '../utils/searchUtils';
+import { VoiceSearchButton } from './VoiceSearchButton';
 
 interface MarketplaceViewProps {
   t: TranslationDict;
@@ -59,6 +62,7 @@ interface MarketplaceViewProps {
   onOpenStorefront: () => void;
   onInspectArVr: (item: MarketItem) => void;
   onOpenOcrModal: () => void;
+  onOpenManuscriptModal?: (item?: MarketItem) => void;
   onCopyCoupon: (code: string) => void;
   onNavigateBanner: (targetDept: Department | 'campaigns', targetCategory?: string) => void;
 }
@@ -83,6 +87,7 @@ export function MarketplaceView({
   onOpenStorefront,
   onInspectArVr,
   onOpenOcrModal,
+  onOpenManuscriptModal,
   onCopyCoupon,
   onNavigateBanner,
 }: MarketplaceViewProps) {
@@ -113,15 +118,14 @@ export function MarketplaceView({
 
   const filteredItems = stamItems.filter((item) => {
     if (categoryFilter !== 'All' && item.category !== categoryFilter) return false;
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.trim().toLowerCase();
-    return (
-      item.title.toLowerCase().includes(q) ||
-      item.seller.toLowerCase().includes(q) ||
-      item.id.toLowerCase().includes(q) ||
-      item.hash.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q)
-    );
+    return matchesTransliteratedQuery(searchQuery, [
+      item.title,
+      item.seller,
+      item.id,
+      item.hash,
+      item.category,
+      item.scriptStyle,
+    ]);
   });
 
   const categories: { id: 'All' | StamCategory; label: string }[] = [
@@ -232,21 +236,38 @@ export function MarketplaceView({
               <ScanLine className="h-4 w-4" />
               <span>{t.registryOcrButton}</span>
             </button>
+            {onOpenManuscriptModal && (
+              <button
+                type="button"
+                onClick={() => onOpenManuscriptModal(stamItems[0])}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300/40 bg-indigo-500/20 px-4 py-2.5 text-xs font-semibold text-indigo-100 transition-colors hover:bg-indigo-500/30"
+              >
+                <Microscope className="h-4 w-4" />
+                <span>{t.msCheckBtn}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {/* Search & Category Filters */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-md flex items-center">
           <Search className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 ps-10 pe-4 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+            placeholder={t.transliteratedSearchHint}
+            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 ps-10 pe-11 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
           />
+          <div className="absolute end-1.5">
+            <VoiceSearchButton
+              language={language}
+              title={t.voiceSearchTitle}
+              onResultText={setSearchQuery}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -486,6 +507,16 @@ export function MarketplaceView({
                   <Eye className="h-4 w-4" />
                   <span>{t.inspectBtn}</span>
                 </button>
+                {onOpenManuscriptModal && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenManuscriptModal(detailItem)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 py-2.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                  >
+                    <Microscope className="h-4 w-4" />
+                    <span>{t.msCheckBtn}</span>
+                  </button>
+                )}
               </div>
 
               <div className="space-y-4 md:col-span-7">

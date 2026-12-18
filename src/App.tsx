@@ -11,12 +11,17 @@ import type {
   Department,
   DisputeCase,
   EscrowDeal,
+  GabbaiAssetRecord,
+  HeirloomRecord,
+  HeirloomTransferEvent,
   HolidayKey,
   InsuranceQuote,
   JudaicaCustomSpec,
   Language,
+  LifecycleArtifact,
   MaaserRecipient,
   MaaserTransfer,
+  ManuscriptCheckResult,
   MarketItem,
   MarketingCampaign,
   MediaAsset,
@@ -26,10 +31,14 @@ import type {
   StoreCoupon,
   StoreProfile,
   StoreSeasonalBanner,
+  SynagoguePlaque,
+  TaxReceiptDraft,
   ToastMessage,
   TorahCampaign,
+  TorahCommissionContract,
   TorahDonorEntry,
   TorahEventProvider,
+  VipAuctionLot,
 } from './types';
 import { TRANSLATIONS } from './i18n/translations';
 import { fetchLiveRates } from './utils/currency';
@@ -48,6 +57,7 @@ import {
 } from './services/torahCampaignService';
 import { createEscrowBookingForCeremony } from './services/torahEventService';
 import { getActiveFieldsForRole } from './services/schemaBuilderService';
+import { computeLiveNotifications } from './services/notificationService';
 import {
   loadAppState,
   resetAllDemoData,
@@ -56,6 +66,8 @@ import {
 } from './services/storageService';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { NotificationCenterDrawer } from './components/NotificationCenterDrawer';
 import { MarketplaceView } from './components/MarketplaceView';
 import { JudaicaBoutiqueView } from './components/JudaicaBoutiqueView';
 import { HolidayCalendarView } from './components/HolidayCalendarView';
@@ -69,10 +81,19 @@ import { RegistryView } from './components/RegistryView';
 import { DashboardView } from './components/DashboardView';
 import { StoreDashboardView } from './components/StoreDashboardView';
 import { MarketingBotView } from './components/MarketingBotView';
+import { KedushaLifecycleView } from './components/KedushaLifecycleView';
+import { TorahCommissionView } from './components/TorahCommissionView';
+import { TrustCenterView } from './components/TrustCenterView';
+import { ComplianceCenterView } from './components/ComplianceCenterView';
+import { AuctionsView } from './components/AuctionsView';
+import { GabbaiPortalView } from './components/GabbaiPortalView';
+import { SpecialistsView } from './components/SpecialistsView';
+import { HeirloomVaultView } from './components/HeirloomVaultView';
 import { JudaicaCartDrawer } from './components/JudaicaCartDrawer';
 import { PublicStorefrontModal } from './components/PublicStorefrontModal';
 import { DemoInfoModal } from './components/DemoInfoModal';
 import { CertificateOcrModal } from './components/CertificateOcrModal';
+import { ManuscriptCheckModal } from './components/ManuscriptCheckModal';
 import { InspectionViewerModal } from './components/InspectionViewerModal';
 import { DisputeProtocolModal } from './components/DisputeProtocolModal';
 import { SchemaBuilderModal } from './components/SchemaBuilderModal';
@@ -95,6 +116,9 @@ export default function App() {
   const [botPresetHolidayKey, setBotPresetHolidayKey] = useState<HolidayKey | null>(null);
   const [botPresetTorahCampaignId, setBotPresetTorahCampaignId] = useState<string | null>(null);
   const [ocrPrefillDraft, setOcrPrefillDraft] = useState<OcrVerificationResult | null>(null);
+  const [manuscriptModalOpen, setManuscriptModalOpen] = useState(false);
+  const [manuscriptTargetItem, setManuscriptTargetItem] = useState<MarketItem | null>(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const t = TRANSLATIONS[state.language];
@@ -752,6 +776,173 @@ export default function App() {
     setActiveTab('escrow');
   }
 
+  // Phase 4 — Modules T–Z Handlers
+  function handleSaveManuscriptCheck(report: ManuscriptCheckResult) {
+    setState((prev) => ({
+      ...prev,
+      manuscriptChecks: [report, ...prev.manuscriptChecks.filter((r) => r.id !== report.id)],
+    }));
+    notify(t.toastSaved, 'success');
+  }
+
+  function handleAttachManuscriptToRegistry(itemId: string, report: ManuscriptCheckResult) {
+    setState((prev) => ({
+      ...prev,
+      manuscriptChecks: [report, ...prev.manuscriptChecks.filter((r) => r.id !== report.id)],
+      items: prev.items.map((item) => {
+        if (item.id.toLowerCase() !== itemId.toLowerCase()) return item;
+        return {
+          ...item,
+          provenance: [
+            ...item.provenance,
+            {
+              id: `prov-ms-${Date.now()}`,
+              timestamp: report.timestamp,
+              actor: `STaM Manuscript AI Pre-Check (${report.mode})`,
+              action: `Optical Scan (${report.readabilityScore}% · ${report.anomalies.length} flags)`,
+              notes:
+                report.anomalies.length > 0
+                  ? `Flagged for Human Magiah review: ${report.anomalies.map((a) => a.category).join(', ')}`
+                  : 'Clean AI/CV optical pre-check; awaits/complements Magiah certification.',
+              hash: report.reportDigest.slice(0, 12),
+            },
+          ],
+        };
+      }),
+    }));
+    notify(t.toastSaved, 'success');
+  }
+
+  function handleSyncLifecycleArtifact(artifact: LifecycleArtifact) {
+    setState((prev) => ({
+      ...prev,
+      lifecycleArtifacts: [
+        artifact,
+        ...prev.lifecycleArtifacts.filter((a) => a.id !== artifact.id),
+      ],
+    }));
+  }
+
+  function handleAcceptAuctionToEscrow(
+    deal: EscrowDeal,
+    lotId: string,
+    agreedAmountUSD: number
+  ) {
+    setState((prev) => ({
+      ...prev,
+      deals: [deal, ...prev.deals],
+      auctionLots: prev.auctionLots.map((lot) =>
+        lot.id === lotId
+          ? {
+              ...lot,
+              status: 'accepted_escrow',
+              escrowDealId: deal.id,
+              currentTopBidUSD: agreedAmountUSD,
+            }
+          : lot
+      ),
+    }));
+  }
+
+  async function handleRouteAutoMaaser(amountUSD: number, sourceLabel: string) {
+    const defaultRecipient: MaaserRecipient =
+      state.maaserRecipients.find((r) => r.category === 'verified_charity_kollel') ||
+      state.maaserRecipients[0] || {
+        id: 'rec-auto-maaser',
+        displayName: 'Community Kollel & Torah Fund',
+        category: 'verified_charity_kollel',
+        location: state.storeProfile.location,
+        contact: 'gabbai@kedushavault.app',
+        preferredMethod: 'internal_vault',
+        transferDetails: 'Auto-Maaser Split Allocation',
+        verified: true,
+        createdAt: new Date().toISOString(),
+      };
+    const maaserTx = await createMaaserTransferRecord({
+      recipient: defaultRecipient,
+      amountUSD,
+      method: 'internal_vault',
+      anonymous: false,
+      blessingNote: sourceLabel,
+    });
+    handleCommitMaaserTransfer(maaserTx);
+  }
+
+  function handleSignGabbaiMultiSig(
+    dealId: string,
+    role: 'gabbai' | 'treasurer',
+    signerName: string
+  ) {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      deals: prev.deals.map((deal) => {
+        if (deal.id !== dealId) return deal;
+        const current = deal.gabbaiMultiSig || {
+          required: true,
+          thresholdUSD: 1000,
+        };
+        const updatedMultiSig =
+          role === 'gabbai'
+            ? { ...current, required: true, gabbaiApprovedBy: signerName, gabbaiApprovedAt: now }
+            : { ...current, required: true, treasurerApprovedBy: signerName, treasurerApprovedAt: now };
+        return {
+          ...deal,
+          gabbaiMultiSig: updatedMultiSig,
+          updatedAt: now,
+          auditLog: [
+            ...deal.auditLog,
+            {
+              timestamp: now,
+              status: deal.status,
+              actor: signerName,
+              note: `Synagogue Multi-Sig ${role === 'gabbai' ? 'Gabbai' : 'Treasurer'} approval signed.`,
+            },
+          ],
+        };
+      }),
+    }));
+  }
+
+  function handleRecordHeirloomTransfer(
+    heirloomId: string,
+    transfer: HeirloomTransferEvent,
+    linkedRegistryId?: string
+  ) {
+    setState((prev) => ({
+      ...prev,
+      heirloomRecords: prev.heirloomRecords.map((rec) =>
+        rec.id === heirloomId
+          ? {
+              ...rec,
+              currentCustodian: transfer.toHeirName,
+              transfers: [transfer, ...rec.transfers],
+            }
+          : rec
+      ),
+      items: linkedRegistryId
+        ? prev.items.map((item) =>
+            item.id.toLowerCase() === linkedRegistryId.toLowerCase()
+              ? {
+                  ...item,
+                  provenance: [
+                    ...item.provenance,
+                    {
+                      id: `prov-heir-${Date.now()}`,
+                      timestamp: new Date().toISOString(),
+                      actor: `${transfer.fromOwner} → ${transfer.toHeirName}`,
+                      action: `Generational Heirloom Transfer (${transfer.relationship})`,
+                      notes: transfer.blessingNote,
+                      hash: transfer.handoverSha256.slice(0, 12),
+                    },
+                  ],
+                }
+              : item
+          )
+        : prev.items,
+    }));
+  }
+
   async function handleResetDemo() {
     const fresh = await resetAllDemoData();
     setState(fresh);
@@ -782,6 +973,14 @@ export default function App() {
   });
   const storeSchemaFields = getActiveFieldsForRole(state.customSchemasByRole.store);
 
+  const liveNotifications = computeLiveNotifications({
+    deals: state.deals,
+    lifecycleArtifacts: state.lifecycleArtifacts,
+    torahCommissions: state.torahCommissions,
+    observanceRegion: state.observanceRegion,
+    maaserRemainingOwedUSD: maaserSummary.remainingOwedUSD,
+  });
+
   return (
     <div
       dir={state.language === 'he' ? 'rtl' : 'ltr'}
@@ -793,12 +992,16 @@ export default function App() {
         currency={state.currency}
         activeTab={activeTab}
         cartCount={cartItemCount}
+        notificationCount={liveNotifications.length}
         onChangeLanguage={handleChangeLanguage}
         onChangeCurrency={handleChangeCurrency}
         onSelectTab={setActiveTab}
         onOpenCart={() => setCartOpen(true)}
+        onOpenNotifications={() => setNotificationsOpen(true)}
         onOpenDemoInfo={() => setDemoModalOpen(true)}
       />
+
+      <OfflineIndicator t={t} />
 
       {/* Subtle simulated notice strip */}
       <div className="no-print border-b border-slate-200/70 bg-white px-4 py-1.5 text-center text-[11px] font-medium text-slate-500">
@@ -835,6 +1038,10 @@ export default function App() {
             onOpenStorefront={() => setStorefrontOpen(true)}
             onInspectArVr={(item) => setInspectionItem(item)}
             onOpenOcrModal={() => setOcrModalOpen(true)}
+            onOpenManuscriptModal={(target) => {
+              setManuscriptTargetItem(target ?? null);
+              setManuscriptModalOpen(true);
+            }}
             onCopyCoupon={handleCopyCoupon}
             onNavigateBanner={handleNavigateBanner}
           />
@@ -940,6 +1147,7 @@ export default function App() {
         {activeTab === 'events' && (
           <TorahEventsView
             t={t}
+            language={state.language}
             currency={state.currency}
             providers={state.torahEventProviders}
             mediaAssets={state.mediaAssets}
@@ -975,6 +1183,7 @@ export default function App() {
             currency={state.currency}
             deals={state.deals}
             disputes={state.disputes}
+            stolenAlerts={state.stolenAlerts}
             onApproveProof={handleApproveProof}
             onMarkShipped={handleMarkShipped}
             onConfirmDelivery={handleConfirmDelivery}
@@ -982,18 +1191,29 @@ export default function App() {
             onOpenDispute={handleOpenDispute}
             onOpenDisputeProtocol={(deal) => setDisputeTargetDealId(deal.id)}
             onResolveDispute={handleResolveDispute}
+            onOpenManuscriptModal={() => {
+              setManuscriptTargetItem(null);
+              setManuscriptModalOpen(true);
+            }}
+            onNavigateTab={setActiveTab}
           />
         )}
 
         {activeTab === 'registry' && (
           <RegistryView
             t={t}
+            language={state.language}
             currency={state.currency}
             items={state.items}
             torahCampaigns={state.torahCampaigns}
             ocrReports={state.ocrReports}
+            manuscriptChecks={state.manuscriptChecks}
             initialQuery={registryQuery}
             onOpenOcrModal={() => setOcrModalOpen(true)}
+            onOpenManuscriptModal={() => {
+              setManuscriptTargetItem(null);
+              setManuscriptModalOpen(true);
+            }}
             onNotify={notify}
           />
         )}
@@ -1033,6 +1253,7 @@ export default function App() {
             seasonalBanners={state.seasonalBanners}
             torahCampaigns={state.torahCampaigns}
             storeSchema={state.customSchemasByRole.store}
+            stolenAlerts={state.stolenAlerts}
             ocrPrefillDraft={ocrPrefillDraft}
             onClearOcrPrefill={() => setOcrPrefillDraft(null)}
             onUpdateStoreProfile={(patch: Partial<StoreProfile>) => {
@@ -1125,6 +1346,10 @@ export default function App() {
               setSchemaBuilderOpen(true);
             }}
             onOpenOcrModal={() => setOcrModalOpen(true)}
+            onOpenManuscriptModal={() => {
+              setManuscriptTargetItem(null);
+              setManuscriptModalOpen(true);
+            }}
             onVerifyInRegistry={(item) => {
               setRegistryQuery(item.id);
               setActiveTab('registry');
@@ -1238,6 +1463,228 @@ export default function App() {
             onNotify={notify}
           />
         )}
+
+        {activeTab === 'lifecycle' && (
+          <KedushaLifecycleView
+            t={t}
+            currency={state.currency}
+            artifacts={state.lifecycleArtifacts}
+            gemachLoans={state.gemachLoans}
+            onAddArtifact={(artifact) =>
+              setState((prev) => ({
+                ...prev,
+                lifecycleArtifacts: [artifact, ...prev.lifecycleArtifacts],
+              }))
+            }
+            onUpdateArtifact={(artifact) =>
+              setState((prev) => ({
+                ...prev,
+                lifecycleArtifacts: prev.lifecycleArtifacts.map((a) =>
+                  a.id === artifact.id ? artifact : a
+                ),
+              }))
+            }
+            onAddGemachLoan={(loan) =>
+              setState((prev) => ({ ...prev, gemachLoans: [loan, ...prev.gemachLoans] }))
+            }
+            onReturnGemachLoan={(loanId) =>
+              setState((prev) => ({
+                ...prev,
+                gemachLoans: prev.gemachLoans.map((l) =>
+                  l.id === loanId
+                    ? { ...l, status: 'returned', returnedDate: new Date().toISOString().slice(0, 10) }
+                    : l
+                ),
+              }))
+            }
+            onVerifyInRegistry={(regId) => {
+              setRegistryQuery(regId);
+              setActiveTab('registry');
+            }}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'commission' && (
+          <TorahCommissionView
+            t={t}
+            currency={state.currency}
+            contracts={state.torahCommissions}
+            mediaAssets={state.mediaAssets}
+            onAddAssets={(newAssets) =>
+              setState((prev) => ({ ...prev, mediaAssets: [...prev.mediaAssets, ...newAssets] }))
+            }
+            onUpdateAsset={(id, patch) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+              }))
+            }
+            onRemoveAsset={(id) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.filter((a) => a.id !== id),
+              }))
+            }
+            onCreateContract={(contract: TorahCommissionContract) =>
+              setState((prev) => ({
+                ...prev,
+                torahCommissions: [contract, ...prev.torahCommissions],
+              }))
+            }
+            onUpdateContract={(contract: TorahCommissionContract) =>
+              setState((prev) => ({
+                ...prev,
+                torahCommissions: prev.torahCommissions.map((c) =>
+                  c.id === contract.id ? contract : c
+                ),
+              }))
+            }
+            onSyncLifecycleArtifact={handleSyncLifecycleArtifact}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'trust' && (
+          <TrustCenterView
+            t={t}
+            passports={state.soferPassports}
+            stolenAlerts={state.stolenAlerts}
+            chatMessages={state.protectedChats}
+            inspectionSlots={state.inspectionSlots}
+            deals={state.deals}
+            items={state.items}
+            onAddStolenAlert={(alert) =>
+              setState((prev) => ({ ...prev, stolenAlerts: [alert, ...prev.stolenAlerts] }))
+            }
+            onAddChatMessage={(msg) =>
+              setState((prev) => ({ ...prev, protectedChats: [...prev.protectedChats, msg] }))
+            }
+            onAddInspectionSlot={(slot) =>
+              setState((prev) => ({
+                ...prev,
+                inspectionSlots: [slot, ...prev.inspectionSlots],
+              }))
+            }
+            onCompleteInspectionSlot={(slotId, note) =>
+              setState((prev) => ({
+                ...prev,
+                inspectionSlots: prev.inspectionSlots.map((s) =>
+                  s.id === slotId ? { ...s, status: 'completed', inspectionNote: note } : s
+                ),
+              }))
+            }
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'compliance' && (
+          <ComplianceCenterView
+            t={t}
+            currency={state.currency}
+            receipts={state.taxReceipts}
+            onCreateReceipt={(receipt: TaxReceiptDraft) =>
+              setState((prev) => ({ ...prev, taxReceipts: [receipt, ...prev.taxReceipts] }))
+            }
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'auctions' && (
+          <AuctionsView
+            t={t}
+            currency={state.currency}
+            language={state.language}
+            lots={state.auctionLots}
+            soldComps={state.soldComps}
+            platformFeePercent={state.storeProfile.platformFeePercent}
+            onUpdateLot={(updatedLot: VipAuctionLot) =>
+              setState((prev) => ({
+                ...prev,
+                auctionLots: prev.auctionLots.map((l) =>
+                  l.id === updatedLot.id ? updatedLot : l
+                ),
+              }))
+            }
+            onAcceptAuctionToEscrow={handleAcceptAuctionToEscrow}
+            onRouteAutoMaaser={handleRouteAutoMaaser}
+            onNavigateTab={setActiveTab}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'gabbai' && (
+          <GabbaiPortalView
+            t={t}
+            currency={state.currency}
+            gabbaiAssets={state.gabbaiAssets}
+            plaques={state.synagoguePlaques}
+            deals={state.deals}
+            lifecycleArtifacts={state.lifecycleArtifacts}
+            onAddGabbaiAsset={(asset: GabbaiAssetRecord) =>
+              setState((prev) => ({ ...prev, gabbaiAssets: [asset, ...prev.gabbaiAssets] }))
+            }
+            onAddPlaque={(plaque: SynagoguePlaque) =>
+              setState((prev) => ({
+                ...prev,
+                synagoguePlaques: [plaque, ...prev.synagoguePlaques],
+              }))
+            }
+            onSignMultiSig={handleSignGabbaiMultiSig}
+            onNavigateTab={setActiveTab}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'specialists' && (
+          <SpecialistsView
+            t={t}
+            currency={state.currency}
+            language={state.language}
+            specialists={state.specialists}
+            passports={state.soferPassports}
+            onNavigateTab={setActiveTab}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'heirloom' && (
+          <HeirloomVaultView
+            t={t}
+            heirlooms={state.heirloomRecords}
+            mediaAssets={state.mediaAssets}
+            onAddHeirloom={(rec: HeirloomRecord) =>
+              setState((prev) => ({
+                ...prev,
+                heirloomRecords: [rec, ...prev.heirloomRecords],
+              }))
+            }
+            onUpdateHeirloom={(rec: HeirloomRecord) =>
+              setState((prev) => ({
+                ...prev,
+                heirloomRecords: prev.heirloomRecords.map((h) => (h.id === rec.id ? rec : h)),
+              }))
+            }
+            onRecordHeirloomTransfer={handleRecordHeirloomTransfer}
+            onAddAssets={(newAssets) =>
+              setState((prev) => ({ ...prev, mediaAssets: [...prev.mediaAssets, ...newAssets] }))
+            }
+            onUpdateAsset={(id, patch) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+              }))
+            }
+            onRemoveAsset={(id) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.filter((a) => a.id !== id),
+              }))
+            }
+            onNavigateTab={setActiveTab}
+            onNotify={notify}
+          />
+        )}
       </main>
 
       <BottomNav t={t} activeTab={activeTab} onSelectTab={setActiveTab} />
@@ -1327,6 +1774,7 @@ export default function App() {
         deal={disputeDeal}
         existingDispute={activeDisputeForDeal}
         ocrReports={state.ocrReports}
+        manuscriptChecks={state.manuscriptChecks}
         mediaAssets={state.mediaAssets}
         onAddAssets={(newAssets) =>
           setState((prev) => ({
@@ -1351,8 +1799,52 @@ export default function App() {
         onCreateDispute={handleCreateDisputeProtocol}
         onUpdateDispute={handleUpdateDisputeProtocol}
         onResolveDispute={handleResolveDisputeProtocol}
+        onOpenManuscriptModal={() => {
+          setManuscriptTargetItem(null);
+          setManuscriptModalOpen(true);
+        }}
         onNotify={notify}
         onClose={() => setDisputeTargetDealId(null)}
+      />
+
+      <ManuscriptCheckModal
+        t={t}
+        isOpen={manuscriptModalOpen}
+        onClose={() => {
+          setManuscriptModalOpen(false);
+          setManuscriptTargetItem(null);
+        }}
+        storeId={state.storeProfile.id}
+        items={state.items}
+        targetItem={manuscriptTargetItem}
+        mediaAssets={state.mediaAssets}
+        savedReports={state.manuscriptChecks}
+        onAddAssets={(newAssets) =>
+          setState((prev) => ({ ...prev, mediaAssets: [...prev.mediaAssets, ...newAssets] }))
+        }
+        onUpdateAsset={(assetId, patch) =>
+          setState((prev) => ({
+            ...prev,
+            mediaAssets: prev.mediaAssets.map((a) => (a.id === assetId ? { ...a, ...patch } : a)),
+          }))
+        }
+        onRemoveAsset={(assetId) =>
+          setState((prev) => ({
+            ...prev,
+            mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
+          }))
+        }
+        onSaveReport={handleSaveManuscriptCheck}
+        onAttachToRegistry={handleAttachManuscriptToRegistry}
+        onNotify={notify}
+      />
+
+      <NotificationCenterDrawer
+        t={t}
+        open={notificationsOpen}
+        notifications={liveNotifications}
+        onClose={() => setNotificationsOpen(false)}
+        onSelectTab={setActiveTab}
       />
 
       <SchemaBuilderModal

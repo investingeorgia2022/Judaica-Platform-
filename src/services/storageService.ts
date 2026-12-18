@@ -1,17 +1,31 @@
 import {
+  SEED_AUCTION_LOTS,
   SEED_BUSINESS_TRANSACTIONS,
   SEED_CHARITY_APPEALS,
   SEED_COUPONS,
   SEED_CUSTOM_SCHEMAS_BY_ROLE,
   SEED_ESCROW_DEALS,
+  SEED_GABBAI_ASSETS,
+  SEED_GEMACH_LOANS,
+  SEED_HEIRLOOM_RECORDS,
+  SEED_INSPECTION_SLOTS,
+  SEED_LIFECYCLE_ARTIFACTS,
   SEED_MAASER_RECIPIENTS,
   SEED_MAASER_TRANSFERS,
   SEED_MARKET_ITEMS,
   SEED_MARKETING_CAMPAIGNS,
+  SEED_PROTECTED_CHAT,
   SEED_RESELLER_LOTS,
   SEED_SEASONAL_BANNERS,
+  SEED_SOFER_PASSPORTS,
+  SEED_SOLD_COMPS,
+  SEED_SPECIALISTS,
+  SEED_STOLEN_ALERTS,
   SEED_STORE_PROFILE,
+  SEED_SYNAGOGUE_PLAQUES,
+  SEED_TAX_RECEIPTS,
   SEED_TORAH_CAMPAIGNS,
+  SEED_TORAH_COMMISSIONS,
   SEED_TORAH_EVENT_PROVIDERS,
 } from '../data/seedData';
 import type {
@@ -22,21 +36,36 @@ import type {
   CustomRoleSchema,
   DisputeCase,
   EscrowDeal,
+  GabbaiAssetRecord,
+  GemachLoan,
+  HeirloomRecord,
+  IndependentSpecialist,
   JudaicaCartItem,
   Language,
+  LifecycleArtifact,
+  LiveInspectionSlot,
   MaaserRecipient,
   MaaserTransfer,
+  ManuscriptCheckResult,
   MarketItem,
   MarketingCampaign,
   MediaAsset,
   ObservanceRegion,
   OcrVerificationResult,
+  ProtectedChatMessage,
   ResellerInventoryLot,
+  SoferPassport,
+  SoldCompPoint,
+  StolenScrollAlert,
   StoreCoupon,
   StoreProfile,
   StoreSeasonalBanner,
+  SynagoguePlaque,
+  TaxReceiptDraft,
   TorahCampaign,
+  TorahCommissionContract,
   TorahEventProvider,
+  VipAuctionLot,
 } from '../types';
 import { clearAllIndexedDbMedia } from '../utils/indexedDbMedia';
 
@@ -69,11 +98,27 @@ export interface PersistedAppState {
   maaserTransfers: MaaserTransfer[];
   charityAppeals: CharityAppeal[];
   torahEventProviders: TorahEventProvider[];
+  // Phase 4 (Modules T–Z)
+  manuscriptChecks: ManuscriptCheckResult[];
+  lifecycleArtifacts: LifecycleArtifact[];
+  gemachLoans: GemachLoan[];
+  torahCommissions: TorahCommissionContract[];
+  soferPassports: SoferPassport[];
+  stolenAlerts: StolenScrollAlert[];
+  protectedChats: ProtectedChatMessage[];
+  inspectionSlots: LiveInspectionSlot[];
+  taxReceipts: TaxReceiptDraft[];
+  auctionLots: VipAuctionLot[];
+  soldComps: SoldCompPoint[];
+  gabbaiAssets: GabbaiAssetRecord[];
+  synagoguePlaques: SynagoguePlaque[];
+  specialists: IndependentSpecialist[];
+  heirloomRecords: HeirloomRecord[];
 }
 
 export function getDefaultAppState(): PersistedAppState {
   return {
-    version: 3,
+    version: 4,
     language: 'ka', // Georgian is the default initial language
     currency: 'USD',
     observanceRegion: 'diaspora',
@@ -135,6 +180,37 @@ export function getDefaultAppState(): PersistedAppState {
       packages: p.packages.map((pkg) => ({ ...pkg })),
       portfolioAssetIds: [...p.portfolioAssetIds],
     })),
+    // Phase 4
+    manuscriptChecks: [],
+    lifecycleArtifacts: SEED_LIFECYCLE_ARTIFACTS.map((a) => ({ ...a })),
+    gemachLoans: SEED_GEMACH_LOANS.map((g) => ({ ...g })),
+    torahCommissions: SEED_TORAH_COMMISSIONS.map((c) => ({
+      ...c,
+      tranches: c.tranches.map((t) => ({ ...t })),
+      journalEntries: c.journalEntries.map((j) => ({ ...j, mediaAssetIds: [...j.mediaAssetIds] })),
+    })),
+    soferPassports: SEED_SOFER_PASSPORTS.map((p) => ({
+      ...p,
+      specialties: [...p.specialties],
+      specimenSampleLetters: [...p.specimenSampleLetters],
+    })),
+    stolenAlerts: SEED_STOLEN_ALERTS.map((s) => ({ ...s })),
+    protectedChats: SEED_PROTECTED_CHAT.map((c) => ({ ...c })),
+    inspectionSlots: SEED_INSPECTION_SLOTS.map((v) => ({ ...v })),
+    taxReceipts: SEED_TAX_RECEIPTS.map((r) => ({ ...r })),
+    auctionLots: SEED_AUCTION_LOTS.map((a) => ({
+      ...a,
+      offers: a.offers.map((o) => ({ ...o })),
+    })),
+    soldComps: SEED_SOLD_COMPS.map((c) => ({ ...c })),
+    gabbaiAssets: SEED_GABBAI_ASSETS.map((g) => ({ ...g })),
+    synagoguePlaques: SEED_SYNAGOGUE_PLAQUES.map((p) => ({ ...p })),
+    specialists: SEED_SPECIALISTS.map((s) => ({ ...s, languages: [...s.languages] })),
+    heirloomRecords: SEED_HEIRLOOM_RECORDS.map((h) => ({
+      ...h,
+      mediaAssetIds: [...h.mediaAssetIds],
+      transfers: h.transfers.map((tr) => ({ ...tr })),
+    })),
   };
 }
 
@@ -146,7 +222,7 @@ export function loadAppState(): PersistedAppState {
     const parsed = JSON.parse(raw) as Partial<PersistedAppState>;
     const defaults = getDefaultAppState();
     return {
-      version: 3,
+      version: 4,
       language:
         parsed.language === 'ka' || parsed.language === 'en' || parsed.language === 'he'
           ? parsed.language
@@ -221,6 +297,64 @@ export function loadAppState(): PersistedAppState {
         Array.isArray(parsed.torahEventProviders) && parsed.torahEventProviders.length > 0
           ? parsed.torahEventProviders
           : defaults.torahEventProviders,
+      // Phase 4 hydration
+      manuscriptChecks: Array.isArray(parsed.manuscriptChecks) ? parsed.manuscriptChecks : [],
+      lifecycleArtifacts:
+        Array.isArray(parsed.lifecycleArtifacts) && parsed.lifecycleArtifacts.length > 0
+          ? parsed.lifecycleArtifacts
+          : defaults.lifecycleArtifacts,
+      gemachLoans:
+        Array.isArray(parsed.gemachLoans) && parsed.gemachLoans.length > 0
+          ? parsed.gemachLoans
+          : defaults.gemachLoans,
+      torahCommissions:
+        Array.isArray(parsed.torahCommissions) && parsed.torahCommissions.length > 0
+          ? parsed.torahCommissions
+          : defaults.torahCommissions,
+      soferPassports:
+        Array.isArray(parsed.soferPassports) && parsed.soferPassports.length > 0
+          ? parsed.soferPassports
+          : defaults.soferPassports,
+      stolenAlerts:
+        Array.isArray(parsed.stolenAlerts) && parsed.stolenAlerts.length > 0
+          ? parsed.stolenAlerts
+          : defaults.stolenAlerts,
+      protectedChats:
+        Array.isArray(parsed.protectedChats) && parsed.protectedChats.length > 0
+          ? parsed.protectedChats
+          : defaults.protectedChats,
+      inspectionSlots:
+        Array.isArray(parsed.inspectionSlots) && parsed.inspectionSlots.length > 0
+          ? parsed.inspectionSlots
+          : defaults.inspectionSlots,
+      taxReceipts:
+        Array.isArray(parsed.taxReceipts) && parsed.taxReceipts.length > 0
+          ? parsed.taxReceipts
+          : defaults.taxReceipts,
+      auctionLots:
+        Array.isArray(parsed.auctionLots) && parsed.auctionLots.length > 0
+          ? parsed.auctionLots
+          : defaults.auctionLots,
+      soldComps:
+        Array.isArray(parsed.soldComps) && parsed.soldComps.length > 0
+          ? parsed.soldComps
+          : defaults.soldComps,
+      gabbaiAssets:
+        Array.isArray(parsed.gabbaiAssets) && parsed.gabbaiAssets.length > 0
+          ? parsed.gabbaiAssets
+          : defaults.gabbaiAssets,
+      synagoguePlaques:
+        Array.isArray(parsed.synagoguePlaques) && parsed.synagoguePlaques.length > 0
+          ? parsed.synagoguePlaques
+          : defaults.synagoguePlaques,
+      specialists:
+        Array.isArray(parsed.specialists) && parsed.specialists.length > 0
+          ? parsed.specialists
+          : defaults.specialists,
+      heirloomRecords:
+        Array.isArray(parsed.heirloomRecords) && parsed.heirloomRecords.length > 0
+          ? parsed.heirloomRecords
+          : defaults.heirloomRecords,
     };
   } catch {
     return getDefaultAppState();

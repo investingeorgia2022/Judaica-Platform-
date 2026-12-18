@@ -624,6 +624,109 @@ export interface TranslationDict {
   botSourceTorahCampaign: string;
   botSourceCharityAppeal: string;
   botSourceEventService: string;
+  // Phase 4 — Navigation & PWA & Notifications
+  navLifecycle: string;
+  navCommission: string;
+  navTrust: string;
+  navCompliance: string;
+  navAuctions: string;
+  navGabbai: string;
+  navSpecialists: string;
+  navHeirloom: string;
+  pwaInstallBtn: string;
+  pwaIosGuide: string;
+  pwaOfflineBanner: string;
+  notifBellLabel: string;
+  notifDrawerTitle: string;
+  notifEmptyLabel: string;
+  voiceSearchTitle: string;
+  transliteratedSearchHint: string;
+  // Module T — Manuscript AI/CV Pre-Check
+  msCheckBtn: string;
+  msTitle: string;
+  msSubtitle: string;
+  msDisclaimer: string;
+  msPresetClean: string;
+  msPresetTouch: string;
+  msRunBtn: string;
+  msToggleLines: string;
+  msScoreLabel: string;
+  msLinesCountLabel: string;
+  msAttachRegistryBtn: string;
+  msExportJsonBtn: string;
+  msStatusClean: string;
+  msStatusFlagged: string;
+  // Module U — Lifecycle, QR & Gemach
+  lifeTitle: string;
+  lifeSubtitle: string;
+  lifeHalachicCitation: string;
+  lifeAddArtifactBtn: string;
+  lifeMarkCheckedBtn: string;
+  lifeStatusUpToDate: string;
+  lifeStatusDueSoon: string;
+  lifeStatusOverdue: string;
+  lifeQrCardBtn: string;
+  lifeGemachTitle: string;
+  lifeGemachRequestBtn: string;
+  lifeGemachReturnBtn: string;
+  // Module V — Sefer Torah Commission (Shtar Hazmana)
+  commTitle: string;
+  commSubtitle: string;
+  commContractDisclaimer: string;
+  commSpecTitle: string;
+  commJournalTitle: string;
+  commTranchesTitle: string;
+  commPrintContractBtn: string;
+  commHandCarryBadge: string;
+  commSyncLifecycleBtn: string;
+  commThirtyDayWarning: string;
+  commThirtyDayAction: string;
+  commComputerCheckBtn: string;
+  commMagiahSignBtn: string;
+  // Module W — Trust Infrastructure
+  trustTitle: string;
+  trustSubtitle: string;
+  trustPassportsTab: string;
+  trustStolenTab: string;
+  trustChatTab: string;
+  trustVideoTab: string;
+  trustConflictLockNotice: string;
+  trustReportStolenBtn: string;
+  trustChatMaskedNotice: string;
+  trustScheduleVideoBtn: string;
+  // Module X — Compliance (Tax & Customs)
+  compTitle: string;
+  compSubtitle: string;
+  compTaxTab: string;
+  compCustomsTab: string;
+  compTaxDisclaimer: string;
+  compSec46CreditLabel: string;
+  compIssuePreviewBtn: string;
+  compCustomsDisclaimer: string;
+  compPrintInvoiceBtn: string;
+  // Module Y — Auctions, Comps & Split Payouts
+  aucTitle: string;
+  aucSubtitle: string;
+  aucPlaceBidBtn: string;
+  aucMakeOfferBtn: string;
+  aucCompsDisclaimer: string;
+  aucSplitTitle: string;
+  aucAutoMaaserLabel: string;
+  aucSyncMaaserBtn: string;
+  // Module Z — Gabbai, Specialists & Heirloom Vault
+  gabTitle: string;
+  gabSubtitle: string;
+  gabMultiSigTitle: string;
+  gabMultiSigLockNotice: string;
+  gabSignGabbaiBtn: string;
+  gabSignTreasurerBtn: string;
+  specTitle: string;
+  specSubtitle: string;
+  specRequestBookingBtn: string;
+  heirTitle: string;
+  heirSubtitle: string;
+  heirTransferBtn: string;
+  heirPrintTransferBtn: string;
 }
 
 const ka: TranslationDict = {
@@ -1371,6 +1474,101 @@ const ka: TranslationDict = {
   botSourceTorahCampaign: 'სეფერ თორის კამპანია',
   botSourceCharityAppeal: 'ცედაკას მოწოდება',
   botSourceEventService: 'ცერემონიის სერვისი',
+  navLifecycle: 'ციკლი და QR',
+  navCommission: 'თორის შეკვეთა',
+  navTrust: 'ნდობის ცენტრი',
+  navCompliance: 'გადასახადი და საბაჟო',
+  navAuctions: 'VIP აუქციონი',
+  navGabbai: 'გაბაის პორტალი',
+  navSpecialists: 'სპეციალისტები',
+  navHeirloom: 'მემკვიდრეობა',
+  pwaInstallBtn: 'აპის დაყენება',
+  pwaIosGuide: 'iOS Safari-ში დააჭირეთ „გაზიარება“ → „მთავარ ეკრანზე დამატება“ (Add to Home Screen).',
+  pwaOfflineBanner: 'ოფლაინ რეჟიმი: ნაჩვენებია ქეშირებული სერტიფიკატები და რეესტრის მონაცემები.',
+  notifBellLabel: 'შეტყობინებები',
+  notifDrawerTitle: 'შეტყობინებების ცენტრი',
+  notifEmptyLabel: 'ახალი შეტყობინებები არ არის',
+  voiceSearchTitle: 'ხმოვანი ძებნა',
+  transliteratedSearchHint: 'მხარს უჭერს სამენოვან ტრანსლიტერაციას (მაგ: მეგილა / Megillah / מגילה)',
+  msCheckBtn: 'კლაფის AI შემოწმება',
+  msTitle: 'სტამის კლაფის AI / CV წინასწარი სკანერი',
+  msSubtitle: 'ხაზების სეგმენტაცია, დვეიკუსის და მელნის ანომალიების წინასწარი ოპტიკური ანალიზი.',
+  msDisclaimer: 'მნიშვნელოვანი ჰალახური გაფრთხილება: ეს ინსტრუმენტი ასრულებს მხოლოდ წინასწარ ოპტიკურ პრე-შემოწმებას და არასოდეს ანაცვლებს სერტიფიცირებული მაგიაჰის ფიზიკურ ექსპერტიზას.',
+  msPresetClean: 'ნიმუში: სუფთა მეზუზა',
+  msPresetTouch: 'ნიმუში: შეხების რისკი (დვეიკუსი)',
+  msRunBtn: 'სკანირების გაშვება',
+  msToggleLines: 'ხაზების სეგმენტაციის ფენა',
+  msScoreLabel: 'სიმულირებული წაკითხვადობა',
+  msLinesCountLabel: 'სეგმენტირებული ხაზები',
+  msAttachRegistryBtn: 'რეესტრის ქრონოლოგიაზე მიბმა',
+  msExportJsonBtn: 'JSON ექსპორტი',
+  msStatusClean: 'წინასწარი სკანი სუფთაა',
+  msStatusFlagged: 'საჭიროებს მაგიაჰის შემოწმებას',
+  lifeTitle: 'ქდუშას სასიცოცხლო ციკლი, QR და გემახი',
+  lifeSubtitle: 'აკონტროლეთ კარის მეზუზები, თფილინი, ჰალახური ვადები და დროებითი გემახის სესხი.',
+  lifeHalachicCitation: 'შულხან არუხი იორე დეა 291:1 და რამბამი (ჰილხოთ სთამ 5:9): პირადი მეზუზა მოწმდება 7 წელიწადში ორჯერ; ო.ხ. 39:10: იშვიათად ხმარებული თფილინი 7 წელიწადში ორჯერ (ყოველდღიური — ელულში ან დავარდნისას).',
+  lifeAddArtifactBtn: '+ ნივთის / კარის დამატება',
+  lifeMarkCheckedBtn: 'დღეს შემოწმებულად მონიშვნა',
+  lifeStatusUpToDate: 'აქტუალურია',
+  lifeStatusDueSoon: 'მალე შესამოწმებელია',
+  lifeStatusOverdue: 'ვადაგადაცილებულია',
+  lifeQrCardBtn: 'QR / NFC ბარათი',
+  lifeGemachTitle: 'გემახი — დროებითი შემცვლელი ნაკრები',
+  lifeGemachRequestBtn: '+ გემახის მოთხოვნა',
+  lifeGemachReturnBtn: 'დაბრუნების დადასტურება',
+  commTitle: 'სეფერ თორის შეკვეთის კონტრაქტი (შთარ ჰაზმანა)',
+  commSubtitle: 'ტექნიკური და ჰალახური სპეციფიკაცია, 245 სვეტის ფოტო ჟურნალი და 5 წიგნის ესქროუ ტრანშები.',
+  commContractDisclaimer: 'შაბლონური დემო კონტრაქტი — ხელმოწერამდე შეამოწმებინეთ კომპეტენტურ რაბინსა და იურისტს.',
+  commSpecTitle: 'შთარ ჰაზმანას სპეციფიკაცია',
+  commJournalTitle: '245 სვეტის ყოველკვირეული ფოტო ჟურნალი',
+  commTranchesTitle: 'წიგნობრივი ესქროუ და 30-დღიანი შემოწმების კონტროლი',
+  commPrintContractBtn: 'კონტრაქტის ბეჭდვა',
+  commHandCarryBadge: 'რეკომენდებულია ხელბარგით კურიერი (ბაგაჟში არა)',
+  commSyncLifecycleBtn: '1-წლიანი შეხსენების სინქი (მოდული U)',
+  commThirtyDayWarning: 'გაფრთხილება: 23+ დღე შემოწმების გარეშე',
+  commThirtyDayAction: 'საჭიროებს მოქმედებას: 30+ დღე!',
+  commComputerCheckBtn: 'კომპიუტერული შემოწმება',
+  commMagiahSignBtn: 'მაგიაჰის ხელმოწერა და გაშვება',
+  trustTitle: 'ნდობის ინფრასტრუქტურა და უსაფრთხოება',
+  trustSubtitle: 'სოფერის კაბალას პასპორტი, ინტერესთა კონფლიქტის ბლოკირება, დაკარგული გრაგნილების რეესტრი და ლაივ ვიდეო ინსპექტირება.',
+  trustPassportsTab: 'სოფერის / მაგიაჰის პასპორტი',
+  trustStolenTab: 'დაკარგული / დუბლიკატის რეესტრი',
+  trustChatTab: 'დაცული ჩატი',
+  trustVideoTab: 'ლაივ ვიდეო შემოწმება',
+  trustConflictLockNotice: 'პროგრამული დაცვა: გამყიდველს ეკრძალება საკუთარი თავის დანიშვნა ესქროუ მაგიაჰად.',
+  trustReportStolenBtn: '+ დაკარგულის რეპორტი',
+  trustChatMaskedNotice: 'ესქროუს სრულ დაფინანსებამდე ტელეფონის ნომრები, WhatsApp და ელფოსტა ავტომატურად იფარება.',
+  trustScheduleVideoBtn: '+ ვიდეო სლოტის დაჯავშნა',
+  compTitle: 'საერთაშორისო საგადასახადო ქვითრები და საბაჟო',
+  compSubtitle: 'ისრაელის სეიფ 46 (2026 ციფრული რეფორმა), აშშ 501(c)(3) და საზღვრისპირა საბაჟო/VAT ჩეკლისტი.',
+  compTaxTab: 'საგადასახადო ქვითრის ადაპტერი',
+  compCustomsTab: 'საბაჟო და ინვოისი',
+  compTaxDisclaimer: 'საცდელი პრევიუ — არ წარმოადგენს ოფიციალურ საგადასახადო ქვითარს (Demo Preview — NOT an Official Tax Receipt).',
+  compSec46CreditLabel: 'სავარაუდო 35% საგადასახადო კრედიტი (სეიფ 46)',
+  compIssuePreviewBtn: 'პრევიუ ქვითრის გენერაცია',
+  compCustomsDisclaimer: 'საბაჟო ტარიფები და HS კოდები გადაამოწმეთ ლიცენზირებულ საბაჟო ბროკერთან.',
+  compPrintInvoiceBtn: 'კომერციული ინვოისის ბეჭდვა',
+  aucTitle: 'VIP აუქციონები, შეთავაზებები და გაყოფილი გადახდები',
+  aucSubtitle: 'ფასზე მოლაპარაკება, დახურული ბიდინგი, გაყიდვების ისტორიული ინდექსი და მრავალმხრივი გაყოფა (Auto-Maaser 10%).',
+  aucPlaceBidBtn: 'ბიდის განთავსება',
+  aucMakeOfferBtn: 'შეთავაზების გაგზავნა',
+  aucCompsDisclaimer: 'საცდელი ინდექსი (Illustrative Demo Comps) — ასახავს სავარაუდო საბაზრო დიაპაზონს.',
+  aucSplitTitle: 'მრავალმხრივი გადახდებისა და კონსიგნაციის სიმულატორი',
+  aucAutoMaaserLabel: 'ავტომატური მაასერის (10%) დამატება',
+  aucSyncMaaserBtn: 'მაასერში (მოდული Q) გადატანა',
+  gabTitle: 'გაბაის და სინაგოგის მართვის პორტალი',
+  gabSubtitle: 'არონ ჰაკოდეშის ინვენტარი, ორმაგი ხელმოწერით ესქროუ და იარცაიტის/ალიას დაფები.',
+  gabMultiSigTitle: 'სინაგოგის ორმაგი ხელმოწერის (Multi-Sig) დაცვა',
+  gabMultiSigLockNotice: '≥ $1,000 გარიგებაზე თანხის გასაშვებად საჭიროა როგორც გაბაის, ისე ხაზინადარის დადასტურება.',
+  gabSignGabbaiBtn: 'გაბაის ხელმოწერა',
+  gabSignTreasurerBtn: 'ხაზინადარის ხელმოწერა',
+  specTitle: 'დამოუკიდებელი სპეციალისტების კატალოგი',
+  specSubtitle: 'დამოუკიდებელი მაგიაჰები, თორის რესტავრატორები, ოქრომჭედლები, ციცითის შემმოწმებლები და შემფასებლები.',
+  specRequestBookingBtn: 'ჯავშნის მოთხოვნა',
+  heirTitle: 'ოჯახური მემკვიდრეობისა და გადაბარების საცავი',
+  heirSubtitle: 'შეინახეთ ოჯახური ისტორია, ფოტო/აუდიო მოგონებები და დააფიქსირეთ SHA-256 მემკვიდრეობით გადაცემა.',
+  heirTransferBtn: 'მემკვიდრეზე გადაცემის ჩაწერა',
+  heirPrintTransferBtn: 'გადაბარების სერტიფიკატი',
 };
 
 const en: TranslationDict = {
@@ -2118,6 +2316,101 @@ const en: TranslationDict = {
   botSourceTorahCampaign: 'Torah Campaign',
   botSourceCharityAppeal: 'Tzedakah Appeal',
   botSourceEventService: 'Ceremony Service',
+  navLifecycle: 'Lifecycle & QR',
+  navCommission: 'Torah Commission',
+  navTrust: 'Trust Center',
+  navCompliance: 'Tax & Customs',
+  navAuctions: 'VIP Auctions',
+  navGabbai: 'Gabbai Portal',
+  navSpecialists: 'Specialists',
+  navHeirloom: 'Heirloom Vault',
+  pwaInstallBtn: 'Install App',
+  pwaIosGuide: 'In Safari on iOS/iPadOS, tap the Share button and select "Add to Home Screen".',
+  pwaOfflineBanner: 'Offline Mode: Displaying cached Registry certificates and verified records.',
+  notifBellLabel: 'Notifications',
+  notifDrawerTitle: 'Notification Center',
+  notifEmptyLabel: 'All caught up — no pending alerts',
+  voiceSearchTitle: 'Voice Search',
+  transliteratedSearchHint: 'Supports tri-lingual transliteration (e.g., Megillah / מגילה / მეგილა)',
+  msCheckBtn: 'Klaf AI Pre-Check',
+  msTitle: 'STaM Manuscript AI / CV Pre-Check',
+  msSubtitle: 'Interactive line segmentation, Dveikus touch risk pins, and FASTAPI OpenCV microservice seam.',
+  msDisclaimer: 'Halachic Disclaimer: This tool performs assistive preliminary optical pre-checking only and NEVER replaces final physical examination and sign-off by a certified human Magiah.',
+  msPresetClean: 'Sample: Clean Mezuzah Scan',
+  msPresetTouch: 'Sample: Possible Touch Flag',
+  msRunBtn: 'Run Optical Pre-Check',
+  msToggleLines: 'Line Segmentation Overlay',
+  msScoreLabel: 'Simulated Readability Score',
+  msLinesCountLabel: 'Lines Segmented',
+  msAttachRegistryBtn: 'Attach Digest to Registry Timeline',
+  msExportJsonBtn: 'Export JSON',
+  msStatusClean: 'Pre-Check Clean (Needs Magiah)',
+  msStatusFlagged: 'Flags Raised for Magiah Review',
+  lifeTitle: 'Kedusha Lifecycle, QR/NFC Tags & Gemach',
+  lifeSubtitle: 'Track doorway Mezuzot, Tefillin check intervals, printable QR tags, and temporary Gemach replacement loans.',
+  lifeHalachicCitation: 'Shulchan Aruch YD 291:1 & Rambam Hilchot STaM 5:9: private Mezuzot checked twice every 7 years; OC 39:10: infrequently worn Tefillin twice every 7 years (periodic checks e.g. Elul advised for daily Tefillin).',
+  lifeAddArtifactBtn: '+ Add Doorway / Artifact',
+  lifeMarkCheckedBtn: 'Log Checked Today',
+  lifeStatusUpToDate: 'Up to Date',
+  lifeStatusDueSoon: 'Due Soon',
+  lifeStatusOverdue: 'Overdue',
+  lifeQrCardBtn: 'QR / NFC Tag Card',
+  lifeGemachTitle: 'Gemach Temporary Replacement Loans',
+  lifeGemachRequestBtn: '+ Request Loaner',
+  lifeGemachReturnBtn: 'Log Return',
+  commTitle: 'Full Sefer Torah Commissioning (Shtar Hazmana)',
+  commSubtitle: 'Technical & halachic specification sheet, 245-column weekly photo journal, book-by-book escrow tranches & 30-day check tracker.',
+  commContractDisclaimer: 'Template / Demo Contract — have a competent Rabbi & legal counsel review before signing.',
+  commSpecTitle: 'Shtar Hazmana Technical Spec',
+  commJournalTitle: '245-Column Weekly Photo Journal',
+  commTranchesTitle: 'Book-by-Book Escrow & 30-Day Rule Tracker',
+  commPrintContractBtn: 'Print Contract Summary',
+  commHandCarryBadge: 'Hand-Carry Courier Recommended (Never Checked Cargo)',
+  commSyncLifecycleBtn: 'Sync 1-Year Follow-Up to Module U',
+  commThirtyDayWarning: 'Warning: Approaching 30-Day Unchecked Rule (23+ days)',
+  commThirtyDayAction: 'Action Required: 30+ Days Unchecked!',
+  commComputerCheckBtn: 'Pass Computer Check',
+  commMagiahSignBtn: 'Magiah Sign-Off & Release',
+  trustTitle: 'Trust Infrastructure & Fraud Safeguards',
+  trustSubtitle: 'Sofer & Magiah Passports, Conflict-of-Interest Lock, Stolen Registry, Masked Chat & Live Video Inspection.',
+  trustPassportsTab: 'Sofer / Magiah Passports',
+  trustStolenTab: 'Stolen / Duplicate Registry',
+  trustChatTab: 'Protected Vault Chat',
+  trustVideoTab: 'Live Video Inspection',
+  trustConflictLockNotice: 'Programmatic COI Rule Active: A seller/Sofer cannot be assigned as Escrow Magiah for their own listing.',
+  trustReportStolenBtn: '+ Report Missing / Stolen',
+  trustChatMaskedNotice: 'Phone numbers, WhatsApp links, and emails are automatically masked until Escrow funds are locked.',
+  trustScheduleVideoBtn: '+ Schedule Live Video Slot',
+  compTitle: 'International Tax Receipts & Customs Compliance',
+  compSubtitle: 'Israel 2026 Section 46 (Terumot Yisrael) digital reform preview, US 501(c)(3), and cross-border Customs/VAT packets.',
+  compTaxTab: 'Tax Receipt Adapter',
+  compCustomsTab: 'Customs & Commercial Invoice',
+  compTaxDisclaimer: 'Demo Preview — NOT an Official Tax Receipt until wired to a certified nonprofit/ITA-connected billing API.',
+  compSec46CreditLabel: 'Illustrative 35% Tax Credit (Sec 46)',
+  compIssuePreviewBtn: 'Generate Preview Receipt',
+  compCustomsDisclaimer: 'Exact HS tariffs, VAT exemptions, and duties require licensed customs broker verification.',
+  compPrintInvoiceBtn: 'Print Commercial Invoice',
+  aucTitle: 'VIP Auctions, Offers, Comps & Split Payouts',
+  aucSubtitle: 'Make an Offer negotiations, Open & Sealed-Bid auctions, Illustrative Sold Comps index, and Multi-Party Split Payouts.',
+  aucPlaceBidBtn: 'Place Bid',
+  aucMakeOfferBtn: 'Send Counter / Offer',
+  aucCompsDisclaimer: 'Illustrative Demo Comps — simulated market ranges until backed by live platform settlement volume.',
+  aucSplitTitle: 'Multi-Party Split Payout & Consignment Simulator',
+  aucAutoMaaserLabel: 'Include Auto-Maaser 10% Split',
+  aucSyncMaaserBtn: 'Route 10% to Maaser Ledger',
+  gabTitle: 'Gabbai & Synagogue Management Portal',
+  gabSubtitle: 'Aron HaKodesh inventory linked to Halachic Lifecycle reminders, dual-officer Multi-Sig Escrow, and honor plaques.',
+  gabMultiSigTitle: 'Synagogue Multi-Signature Approval Queue',
+  gabMultiSigLockNotice: 'High-value deals (≥ $1,000 USD) require both Gabbai AND Treasurer sign-offs before escrow release.',
+  gabSignGabbaiBtn: 'Sign as Gabbai',
+  gabSignTreasurerBtn: 'Sign as Treasurer',
+  specTitle: 'Independent Specialists Directory',
+  specSubtitle: 'Book independent Magiah checkers, Sefer Torah restorers, 925 silversmiths, Tzitzit inspectors, and appraisers.',
+  specRequestBookingBtn: 'Request Specialist Booking',
+  heirTitle: 'Digital Heirloom & Family Transfer Vault',
+  heirSubtitle: 'Preserve multi-generational family provenance, media memories, and cryptographic Next-Generation Handover Certificates.',
+  heirTransferBtn: 'Record Heir Transfer',
+  heirPrintTransferBtn: 'Print Transfer Certificate',
 };
 
 const he: TranslationDict = {
@@ -2865,6 +3158,101 @@ const he: TranslationDict = {
   botSourceTorahCampaign: 'קמפיין ספר תורה',
   botSourceCharityAppeal: 'מגבית צדקה',
   botSourceEventService: 'שירותי הכנסת ס״ת',
+  navLifecycle: 'מחזור חיים ו-QR',
+  navCommission: 'הזמנת ספר תורה',
+  navTrust: 'מרכז אמון',
+  navCompliance: 'מס ומכס',
+  navAuctions: 'מכירות פומביות',
+  navGabbai: 'פורטל גבאי',
+  navSpecialists: 'מומחים',
+  navHeirloom: 'כספת מורשת',
+  pwaInstallBtn: 'התקן אפליקציה',
+  pwaIosGuide: 'בדפדפן Safari ב-iOS, לחץ על כפתור השיתוף ובחר "הוסף למסך הבית".',
+  pwaOfflineBanner: 'מצב לא מקוון: מוצגות תעודות מרשם שמורות מהזיכרון המקומי.',
+  notifBellLabel: 'התראות',
+  notifDrawerTitle: 'מרכז התראות',
+  notifEmptyLabel: 'אין התראות ממתינות כרגע',
+  voiceSearchTitle: 'חיפוש קולי',
+  transliteratedSearchHint: 'תומך בתעתיק תלת-לשוני (למשל: מגילה / Megillah / მეგილა)',
+  msCheckBtn: 'סריקת AI מקדימה לקלף',
+  msTitle: 'בודק כתב יד סת״ם מבוסס AI / CV',
+  msSubtitle: 'פילוח שורות אינטראקטיבי, סימון חשש דיבוק או נתק דיו וחיבור למיקרו-שירות OpenCV.',
+  msDisclaimer: 'הבהרה הלכתית מחייבת: כלי זה מבצע בדיקה אופטית מקדימה בלבד ואינו מחליף בשום אופן הגהה פיזית וחתימה של מגיה מוסמך.',
+  msPresetClean: 'דוגמה: סריקת מזוזה תקינה',
+  msPresetTouch: 'דוגמה: חשש נגיעה (דיבוק)',
+  msRunBtn: 'הפעל בדיקה מקדימה',
+  msToggleLines: 'שכבת פילוח שורות',
+  msScoreLabel: 'ציון קריאות מדומה',
+  msLinesCountLabel: 'שורות שנותחו',
+  msAttachRegistryBtn: 'צרף לציר הזמן במרשם',
+  msExportJsonBtn: 'ייצוא JSON',
+  msStatusClean: 'סריקה ראשונית תקינה (נדרש מגיה)',
+  msStatusFlagged: 'אותרו נקודות לבדיקת מגיה',
+  lifeTitle: 'מחזור חיי קדושה, תגי QR/NFC וגמ״ח',
+  lifeSubtitle: 'ניהול מזוזות ותפילין, מעקב תאריכי בדיקה, הדפסת תגיות QR והשאלת גמ״ח זמנית.',
+  lifeHalachicCitation: 'שולחן ערוך יו״ד רצ״א:א ורמב״ם הלכות סת״ם ה׳:ט — מזוזת יחיד נבדקת פעמיים ב-7 שנים; או״ח ל״ט:י — תפילין שאינן מונחות בקביעות פעמיים ב-7 שנים (ובתפילין יומיות נהוג לבדוק באלול או לאחר נפילה).',
+  lifeAddArtifactBtn: '+ הוסף פתח / תשמיש קדושה',
+  lifeMarkCheckedBtn: 'סמן נבדק היום',
+  lifeStatusUpToDate: 'תקין ומעודכן',
+  lifeStatusDueSoon: 'תאריך בדיקה קרב',
+  lifeStatusOverdue: 'עבר מועד הבדיקה',
+  lifeQrCardBtn: 'כרטיס תג QR / NFC',
+  lifeGemachTitle: 'גמ״ח — השאלת מזוזה/תפילין זמנית',
+  lifeGemachRequestBtn: '+ בקשת השאלה',
+  lifeGemachReturnBtn: 'אישור החזרה',
+  commTitle: 'הזמנת כתיבת ספר תורה (שטר הזמנה) ויומן כתיבה',
+  commSubtitle: 'מפרט טכני והלכתי מלא, יומן צילום 245 עמודים, שלבי אסקרו לפי חומשים ומעקב 30 יום.',
+  commContractDisclaimer: 'תבנית / חוזה הדגמה — יש להיוועץ ברב פוסק ובעורך דין לפני חתימה מחייבת.',
+  commSpecTitle: 'מפרט שטר הזמנה',
+  commJournalTitle: 'יומן צילומי עמודים (1–245)',
+  commTranchesTitle: 'שחרור אסקרו לפי חומשים וכלל 30 הימים',
+  commPrintContractBtn: 'הדפסת תמצית חוזה',
+  commHandCarryBadge: 'מומלץ משלוח ידני מלווה (לעולם לא כבודת בטן)',
+  commSyncLifecycleBtn: 'סנכרן תזכורת שנתית למודול U',
+  commThirtyDayWarning: 'אזהרה: מתקרב לכלל 30 ימים ללא הגהה (23+ יום)',
+  commThirtyDayAction: 'נדרשת פעולה: עברו 30+ ימים!',
+  commComputerCheckBtn: 'אישור בדיקת מחשב',
+  commMagiahSignBtn: 'חתימת מגיה ושחרור שלב',
+  trustTitle: 'תשתית אמון ומניעת הונאות',
+  trustSubtitle: 'דרכון סופר/מגיה, נעילת ניגוד עניינים, מרשם גניבות וצ׳אט מוגן עם בדיקת וידאו.',
+  trustPassportsTab: 'דרכון סופר / מגיה',
+  trustStolenTab: 'מרשם אבידות וגניבות',
+  trustChatTab: 'צ׳אט מאובטח',
+  trustVideoTab: 'בדיקת וידאו חיה',
+  trustConflictLockNotice: 'כלל מערכת אוכף: מוכר/סופר חסום מלהתמנות כמגיה המפקח על העסקה של עצמו.',
+  trustReportStolenBtn: '+ דווח על גניבה / אבידה',
+  trustChatMaskedNotice: 'מספרי טלפון, קישורי WhatsApp ואימיילים מוסתרים אוטומטית עד למימון האסקרו.',
+  trustScheduleVideoBtn: '+ תאם שיחת בדיקה בוידאו',
+  compTitle: 'קבלות תרומה בינלאומיות (סעיף 46) ומכס',
+  compSubtitle: 'תצוגה לרפורמת תרומות ישראל 2026 (סעיף 46), 501(c)(3) בארה״ב ורשימת מכס ומע״מ חוצת גבולות.',
+  compTaxTab: 'אדפטר קבלת תרומה',
+  compCustomsTab: 'מכס וחשבונית סחר',
+  compTaxDisclaimer: 'תצוגה מקדימה להדגמה — אינה קבלה רשמית מוכרת לצורכי מס עד חיבור ל-API של רשות המיסים / עמותה מוסמכת.',
+  compSec46CreditLabel: 'חישוב זיכוי ממחיש 35% (סעיף 46)',
+  compIssuePreviewBtn: 'הפק תצוגה מקדימה',
+  compCustomsDisclaimer: 'תעריפי מכס, מע״מ ופרטי מכס (HS) מחייבים אישור של עמיל מכס מוסמך.',
+  compPrintInvoiceBtn: 'הדפס חשבונית סחר (Commercial Invoice)',
+  aucTitle: 'מכירות VIP, הצעות מחיר, מדד עסקאות וחלוקת תשלומים',
+  aucSubtitle: 'משא ומתן עם הצעה נגדית, מכרז פומבי/סגור, גרף עסקאות עבר וסימולטור חלוקה כולל מעשר אוטומטי.',
+  aucPlaceBidBtn: 'הגש הצעה (Bid)',
+  aucMakeOfferBtn: 'שלח הצעת מחיר',
+  aucCompsDisclaimer: 'נתוני השוואה להמחשה בלבד (Illustrative Demo Comps) עד לחיבור נפח עסקאות אמיתי.',
+  aucSplitTitle: 'סימולטור פיצול תשלומים וקונסיגנציה',
+  aucAutoMaaserLabel: 'כלול הפרשת מעשר 10% אוטומטית',
+  aucSyncMaaserBtn: 'העבר 10% ליומן המעשרות (מודול Q)',
+  gabTitle: 'פורטל גבאי וניהול בית כנסת',
+  gabSubtitle: 'מלאי ארון הקודש מקושר להתראות מחזור החיים, אישור כפול (Multi-Sig) ולוחות הנצחה.',
+  gabMultiSigTitle: 'תור אישורים כפול (Multi-Sig) לקהילה',
+  gabMultiSigLockNotice: 'עסקאות מעל $1,000 דורשות חתימת גבאי וגם חתימת גזבר לשחרור האסקרו.',
+  gabSignGabbaiBtn: 'חתימת גבאי',
+  gabSignTreasurerBtn: 'חתימת גזבר',
+  specTitle: 'אינדקס מומחים עצמאיים',
+  specSubtitle: 'איתור והזמנת מגיהים עצמאיים, רסטורטורים לספרי תורה, צורפי 925, בודקי ציצית ומעריכי עתיקות.',
+  specRequestBookingBtn: 'הזמן שירות מומחה',
+  heirTitle: 'כספת מורשת והעברה בין-דורית',
+  heirSubtitle: 'שימור סיפור משפחתי, תיעוד מדיה והפקת תעודת העברת בעלות קריפטוגרפית (SHA-256) לדור הבא.',
+  heirTransferBtn: 'תעד העברה ליורש',
+  heirPrintTransferBtn: 'תעודת העברת מורשת',
 };
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {

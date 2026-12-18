@@ -4,14 +4,25 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  KeyRound,
   Lock,
+  Microscope,
   Package,
   Scale,
+  ShieldAlert,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
-import type { Currency, DisputeCase, EscrowDeal, EscrowStatus } from '../types';
+import type {
+  ActiveTab,
+  Currency,
+  DisputeCase,
+  EscrowDeal,
+  EscrowStatus,
+  StolenScrollAlert,
+} from '../types';
 import type { TranslationDict } from '../i18n/translations';
+import { checkHashAgainstStolenRegistry } from '../services/trustService';
 import { formatMoneyFromUSD } from '../utils/currency';
 
 interface EscrowViewProps {
@@ -19,6 +30,7 @@ interface EscrowViewProps {
   currency: Currency;
   deals: EscrowDeal[];
   disputes: DisputeCase[];
+  stolenAlerts?: StolenScrollAlert[];
   onApproveProof: (dealId: string) => void;
   onMarkShipped: (dealId: string, trackingCode: string) => void;
   onConfirmDelivery: (dealId: string) => void;
@@ -26,6 +38,8 @@ interface EscrowViewProps {
   onOpenDispute: (dealId: string, reason: string) => void;
   onOpenDisputeProtocol: (deal: EscrowDeal) => void;
   onResolveDispute: (dealId: string, outcome: 'release_to_seller' | 'refund_to_buyer') => void;
+  onOpenManuscriptModal?: () => void;
+  onNavigateTab?: (tab: ActiveTab) => void;
 }
 
 export function EscrowView({
@@ -33,6 +47,7 @@ export function EscrowView({
   currency,
   deals,
   disputes,
+  stolenAlerts = [],
   onApproveProof,
   onMarkShipped,
   onConfirmDelivery,
@@ -40,6 +55,8 @@ export function EscrowView({
   onOpenDispute,
   onOpenDisputeProtocol,
   onResolveDispute,
+  onOpenManuscriptModal,
+  onNavigateTab,
 }: EscrowViewProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'completed' | 'disputed'>('all');
   const [deptFilter, setDeptFilter] = useState<'all' | 'stam' | 'judaica' | 'service'>('all');
@@ -147,6 +164,11 @@ export function EscrowView({
             const auditExpanded = Boolean(expandedAuditIds[deal.id]);
             const linkedDispute = disputes.find(
               (disp) => disp.dealId === deal.id || disp.id === deal.disputeCaseId
+            );
+            const stolenMatch = checkHashAgainstStolenRegistry(deal.hash, stolenAlerts);
+            const multiSig = deal.gabbaiMultiSig;
+            const multiSigLocked = Boolean(
+              multiSig?.required && (!multiSig.gabbaiApprovedBy || !multiSig.treasurerApprovedBy)
             );
 
             const statusColor =
@@ -337,9 +359,43 @@ export function EscrowView({
                     </button>
                   )}
 
+                  {stolenMatch && (
+                    <div className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                      <span>
+                        Stolen/Duplicate Hash Match ({stolenMatch.id}): {stolenMatch.itemTitle} — Escalate to Trust Center before release.
+                      </span>
+                    </div>
+                  )}
+
+                  {multiSig?.required && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950">
+                      <div className="flex items-center gap-2">
+                        <KeyRound className="h-4 w-4 text-indigo-700 shrink-0" />
+                        <span>
+                          <strong>{t.gabMultiSigTitle}:</strong> Gabbai ({multiSig.gabbaiApprovedBy || 'Pending'}) · Treasurer ({multiSig.treasurerApprovedBy || 'Pending'})
+                        </span>
+                      </div>
+                      {multiSigLocked && onNavigateTab && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigateTab('gabbai')}
+                          className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
+                        >
+                          Co-Sign in Gabbai Portal
+                        </button>
+                      )}
+                    </div>
+                  )}
+
                   {deal.status === 'inspection' && (
                     <>
-                      {confirmReleaseDealId === deal.id ? (
+                      {multiSigLocked ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950">
+                          <Lock className="h-3.5 w-3.5 text-amber-700" />
+                          <span>{t.gabMultiSigLockNotice}</span>
+                        </span>
+                      ) : confirmReleaseDealId === deal.id ? (
                         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5">
                           <span className="text-xs font-medium text-emerald-900">
                             {t.confirmReleasePrompt}
@@ -373,6 +429,17 @@ export function EscrowView({
                         </button>
                       )}
                     </>
+                  )}
+
+                  {deal.department === 'stam' && onOpenManuscriptModal && (
+                    <button
+                      type="button"
+                      onClick={onOpenManuscriptModal}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                    >
+                      <Microscope className="h-3.5 w-3.5" />
+                      <span>{t.msCheckBtn}</span>
+                    </button>
                   )}
 
                   {(deal.status === 'inEscrow' ||

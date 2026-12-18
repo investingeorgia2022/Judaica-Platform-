@@ -1,6 +1,7 @@
-import { ShieldCheck, ShoppingBag, Info } from 'lucide-react';
+import { Bell, ShieldCheck, ShoppingBag, Info } from 'lucide-react';
 import type { ActiveTab, Currency, Language } from '../types';
 import type { TranslationDict } from '../i18n/translations';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   t: TranslationDict;
@@ -8,10 +9,12 @@ interface HeaderProps {
   currency: Currency;
   activeTab: ActiveTab;
   cartCount: number;
+  notificationCount: number;
   onChangeLanguage: (lang: Language) => void;
   onChangeCurrency: (curr: Currency) => void;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenCart: () => void;
+  onOpenNotifications: () => void;
   onOpenDemoInfo: () => void;
 }
 
@@ -21,15 +24,25 @@ export function Header({
   currency,
   activeTab,
   cartCount,
+  notificationCount,
   onChangeLanguage,
   onChangeCurrency,
   onSelectTab,
   onOpenCart,
+  onOpenNotifications,
   onOpenDemoInfo,
 }: HeaderProps) {
   const navItems: { id: ActiveTab; label: string }[] = [
     { id: 'marketplace', label: t.navMarketplace },
     { id: 'judaica', label: t.navJudaica },
+    { id: 'auctions', label: t.navAuctions },
+    { id: 'commission', label: t.navCommission },
+    { id: 'lifecycle', label: t.navLifecycle },
+    { id: 'trust', label: t.navTrust },
+    { id: 'gabbai', label: t.navGabbai },
+    { id: 'specialists', label: t.navSpecialists },
+    { id: 'heirloom', label: t.navHeirloom },
+    { id: 'compliance', label: t.navCompliance },
     { id: 'calendar', label: t.navCalendar },
     { id: 'campaigns', label: t.navTorahCampaigns },
     { id: 'appeals', label: t.navAppeals },
@@ -44,6 +57,14 @@ export function Header({
   ];
 
   const mobileStripItems: { id: ActiveTab; label: string }[] = [
+    { id: 'auctions', label: t.navAuctions },
+    { id: 'commission', label: t.navCommission },
+    { id: 'lifecycle', label: t.navLifecycle },
+    { id: 'trust', label: t.navTrust },
+    { id: 'gabbai', label: t.navGabbai },
+    { id: 'specialists', label: t.navSpecialists },
+    { id: 'heirloom', label: t.navHeirloom },
+    { id: 'compliance', label: t.navCompliance },
     { id: 'campaigns', label: t.navTorahCampaigns },
     { id: 'appeals', label: t.navAppeals },
     { id: 'events', label: t.navEvents },
@@ -58,12 +79,12 @@ export function Header({
     <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Top Row */}
-        <div className="flex h-14 items-center justify-between gap-3">
+        <div className="flex h-14 items-center justify-between gap-2">
           {/* Brand */}
           <button
             type="button"
             onClick={() => onSelectTab('marketplace')}
-            className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 text-start whitespace-nowrap shrink-0"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 text-amber-400 shadow-sm">
               <ShieldCheck className="h-5 w-5" />
@@ -74,7 +95,28 @@ export function Header({
           </button>
 
           {/* Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <PWAInstallButton t={t} />
+
+            {/* Notification Bell */}
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              className="relative inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 transition-colors hover:bg-slate-100"
+              aria-label={t.notifBellLabel}
+              title={t.notifBellLabel}
+            >
+              <Bell className="h-4 w-4 text-slate-700" />
+              {notificationCount > 0 && (
+                <span
+                  className="absolute -end-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums"
+                  dir="ltr"
+                >
+                  {notificationCount}
+                </span>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onOpenDemoInfo}
@@ -99,7 +141,7 @@ export function Header({
               aria-label="Currency"
               value={currency}
               onChange={(e) => onChangeCurrency(e.target.value as Currency)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none tabular-nums"
+              className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none tabular-nums"
             >
               <option value="USD">USD $</option>
               <option value="ILS">ILS ₪</option>
@@ -111,7 +153,7 @@ export function Header({
               aria-label="Language"
               value={language}
               onChange={(e) => onChangeLanguage(e.target.value as Language)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
             >
               <option value="ka">KA</option>
               <option value="en">EN</option>
@@ -148,9 +190,9 @@ export function Header({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative pb-1 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative pb-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'text-indigo-700'
+                    ? 'text-indigo-700 font-semibold'
                     : 'text-slate-600 hover:text-slate-950'
                 }`}
               >

@@ -11,6 +11,7 @@ import {
 import type {
   Currency,
   EventServiceCategory,
+  Language,
   MediaAsset,
   TorahEventProvider,
 } from '../types';
@@ -19,9 +20,12 @@ import { formatMoneyFromUSD } from '../utils/currency';
 import { ResolvedAssetImage } from './ArtworkRenderer';
 import { CreateServiceModal } from './CreateServiceModal';
 import { EventProviderModal } from './EventProviderModal';
+import { matchesTransliteratedQuery } from '../utils/searchUtils';
+import { VoiceSearchButton } from './VoiceSearchButton';
 
 interface TorahEventsViewProps {
   t: TranslationDict;
+  language?: Language;
   currency: Currency;
   providers: TorahEventProvider[];
   mediaAssets: MediaAsset[];
@@ -44,6 +48,7 @@ const CITY_FILTERS = ['All', 'Jerusalem', 'Bnei Brak', 'Tel Aviv', 'Tbilisi', 'U
 
 export function TorahEventsView({
   t,
+  language = 'ka',
   currency,
   providers,
   mediaAssets,
@@ -63,12 +68,13 @@ export function TorahEventsView({
   const [createOpen, setCreateOpen] = useState(false);
 
   const filtered = providers.filter((p) => {
-    const q = searchQuery.trim().toLowerCase();
     if (
-      q &&
-      !p.businessName.toLowerCase().includes(q) &&
-      !p.description.toLowerCase().includes(q) &&
-      !p.serviceCities.some((c) => c.toLowerCase().includes(q))
+      !matchesTransliteratedQuery(searchQuery, [
+        p.businessName,
+        p.description,
+        p.category,
+        ...p.serviceCities,
+      ])
     ) {
       return false;
     }
@@ -110,15 +116,22 @@ export function TorahEventsView({
       {/* Search & Filters */}
       <div className="rounded-3xl border border-slate-200 bg-white p-4 space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-          <div className="relative sm:col-span-2">
+          <div className="relative sm:col-span-2 flex items-center">
             <Search className="pointer-events-none absolute start-3.5 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.eventsSearchPlaceholder}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-10 pe-3 text-xs"
+              placeholder={t.transliteratedSearchHint}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-10 pe-10 text-xs"
             />
+            <div className="absolute end-1">
+              <VoiceSearchButton
+                language={language}
+                title={t.voiceSearchTitle}
+                onResultText={setSearchQuery}
+              />
+            </div>
           </div>
 
           <select

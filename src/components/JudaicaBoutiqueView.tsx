@@ -29,6 +29,8 @@ import { JUDAICA_TAXONOMY } from '../services/judaicaService';
 import { ItemVisualFrame } from './ArtworkRenderer';
 import { PersonalizationStudio } from './PersonalizationStudio';
 import { SeasonalBanner } from './SeasonalBanner';
+import { matchesTransliteratedQuery } from '../utils/searchUtils';
+import { VoiceSearchButton } from './VoiceSearchButton';
 
 interface JudaicaBoutiqueViewProps {
   t: TranslationDict;
@@ -109,14 +111,14 @@ export function JudaicaBoutiqueView({
       if (customizableOnly && (!meta || meta.customizationAllowed === 'none')) return false;
 
       if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        return (
-          item.title.toLowerCase().includes(q) ||
-          (item.sku && item.sku.toLowerCase().includes(q)) ||
-          item.seller.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q) ||
-          (meta?.compatibleScrollSizeCm?.toLowerCase().includes(q) ?? false)
-        );
+        return matchesTransliteratedQuery(searchQuery, [
+          item.title,
+          item.sku,
+          item.seller,
+          item.description,
+          item.category,
+          meta?.compatibleScrollSizeCm,
+        ]);
       }
       return true;
     })
@@ -263,15 +265,22 @@ export function JudaicaBoutiqueView({
       {/* Search & Facet Filter Toolbar */}
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+          <div className="relative flex-1 flex items-center">
             <Search className="pointer-events-none absolute start-3.5 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.judaicaSearchPlaceholder}
-              className="w-full rounded-xl border border-slate-200 py-2 ps-10 pe-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              placeholder={t.transliteratedSearchHint}
+              className="w-full rounded-xl border border-slate-200 py-2 ps-10 pe-10 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
             />
+            <div className="absolute end-1.5">
+              <VoiceSearchButton
+                language={language}
+                title={t.voiceSearchTitle}
+                onResultText={setSearchQuery}
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-2">

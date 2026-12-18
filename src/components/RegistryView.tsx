@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Award, CheckCircle2, Copy, Printer, ScanLine, Search, ShieldCheck, X } from 'lucide-react';
+import { Award, CheckCircle2, Copy, Microscope, Printer, ScanLine, Search, ShieldCheck, X } from 'lucide-react';
 import type {
   Currency,
+  Language,
+  ManuscriptCheckResult,
   MarketItem,
   OcrVerificationResult,
   TorahCampaign,
@@ -11,26 +13,33 @@ import type { TranslationDict } from '../i18n/translations';
 import { searchRegistryRecord } from '../services/registryService';
 import { formatMoneyFromUSD } from '../utils/currency';
 import { DedicationCertificateModal } from './DedicationCertificateModal';
+import { VoiceSearchButton } from './VoiceSearchButton';
 
 interface RegistryViewProps {
   t: TranslationDict;
+  language?: Language;
   currency: Currency;
   items: MarketItem[];
   torahCampaigns: TorahCampaign[];
   ocrReports: OcrVerificationResult[];
+  manuscriptChecks?: ManuscriptCheckResult[];
   initialQuery?: string;
   onOpenOcrModal: () => void;
+  onOpenManuscriptModal?: () => void;
   onNotify: (msg: string, variant?: 'success' | 'info' | 'warning' | 'error') => void;
 }
 
 export function RegistryView({
   t,
+  language = 'ka',
   currency,
   items,
   torahCampaigns,
   ocrReports,
+  manuscriptChecks = [],
   initialQuery = '',
   onOpenOcrModal,
+  onOpenManuscriptModal,
   onNotify,
 }: RegistryViewProps) {
   const [query, setQuery] = useState(initialQuery || 'KV-101');
@@ -87,28 +96,47 @@ export function RegistryView({
             <h1 className="font-display text-2xl font-bold sm:text-3xl">{t.registryTitle}</h1>
             <p className="text-sm text-slate-300">{t.registrySubtitle}</p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenOcrModal}
-            className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/20 shrink-0 self-start lg:self-auto"
-          >
-            <ScanLine className="h-4 w-4" />
-            <span>{t.registryOcrButton}</span>
-          </button>
+          <div className="flex flex-wrap gap-2 shrink-0 self-start lg:self-auto">
+            <button
+              type="button"
+              onClick={onOpenOcrModal}
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/20"
+            >
+              <ScanLine className="h-4 w-4" />
+              <span>{t.registryOcrButton}</span>
+            </button>
+            {onOpenManuscriptModal && (
+              <button
+                type="button"
+                onClick={onOpenManuscriptModal}
+                className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/40 bg-indigo-500/20 px-4 py-2.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/30"
+              >
+                <Microscope className="h-4 w-4" />
+                <span>{t.msCheckBtn}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Search & Kind Separation Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-xl">
+        <div className="relative flex-1 max-w-xl flex items-center">
           <Search className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.registrySearchPlaceholder}
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 ps-10 pe-4 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 ps-10 pe-11 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
           />
+          <div className="absolute end-1.5">
+            <VoiceSearchButton
+              language={language}
+              title={t.voiceSearchTitle}
+              onResultText={setQuery}
+            />
+          </div>
         </div>
 
         <div className="inline-flex rounded-xl bg-slate-200/70 p-1">
@@ -291,32 +319,64 @@ export function RegistryView({
         </div>
       )}
 
-      {/* Saved OCR Verification Reports */}
-      {ocrReports.length > 0 && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-950">{t.ocrHistoryTitle}</h3>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {ocrReports.slice(0, 6).map((rep) => (
-              <button
-                key={rep.id}
-                type="button"
-                onClick={() => setQuery(rep.extractedCertId)}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-start hover:border-indigo-300"
-              >
-                <div className="min-w-0">
-                  <div className="font-mono-code text-xs font-bold text-slate-900" dir="ltr">
-                    {rep.id} · {rep.extractedCertId}
-                  </div>
-                  <div className="truncate text-xs text-slate-600">
-                    {rep.extractedSoferName} · {rep.registryMatch}
-                  </div>
-                </div>
-                <span className="font-mono-code text-xs font-bold text-indigo-700 tabular-nums shrink-0" dir="ltr">
-                  {rep.confidenceScore.toFixed(1)}%
-                </span>
-              </button>
-            ))}
-          </div>
+      {/* Saved OCR & Manuscript Pre-Check Verification Reports */}
+      {(ocrReports.length > 0 || manuscriptChecks.length > 0) && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
+          {ocrReports.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-950">{t.ocrHistoryTitle}</h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {ocrReports.slice(0, 6).map((rep) => (
+                  <button
+                    key={rep.id}
+                    type="button"
+                    onClick={() => setQuery(rep.extractedCertId)}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-start hover:border-indigo-300"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-mono-code text-xs font-bold text-slate-900" dir="ltr">
+                        {rep.id} · {rep.extractedCertId}
+                      </div>
+                      <div className="truncate text-xs text-slate-600">
+                        {rep.extractedSoferName} · {rep.registryMatch}
+                      </div>
+                    </div>
+                    <span className="font-mono-code text-xs font-bold text-indigo-700 tabular-nums shrink-0" dir="ltr">
+                      {rep.confidenceScore.toFixed(1)}%
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {manuscriptChecks.length > 0 && (
+            <div className="space-y-3 border-t border-slate-100 pt-4">
+              <h3 className="text-sm font-semibold text-slate-950">{t.msTitle}</h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {manuscriptChecks.slice(0, 6).map((chk) => (
+                  <button
+                    key={chk.id}
+                    type="button"
+                    onClick={() => chk.itemId && setQuery(chk.itemId)}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 text-start hover:border-indigo-400"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-mono-code text-xs font-bold text-slate-900" dir="ltr">
+                        {chk.id} {chk.itemId ? `· ${chk.itemId}` : ''}
+                      </div>
+                      <div className="truncate text-xs text-slate-600">
+                        {chk.fileName} · {chk.statusBadge === 'clean_precheck' ? t.msStatusClean : t.msStatusFlagged}
+                      </div>
+                    </div>
+                    <span className="font-mono-code text-xs font-bold text-indigo-700 tabular-nums shrink-0" dir="ltr">
+                      {chk.readabilityScore}%
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

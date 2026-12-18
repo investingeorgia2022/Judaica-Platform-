@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   FileCheck,
+  Microscope,
   Printer,
   Scale,
   ShieldAlert,
@@ -15,6 +16,7 @@ import type {
   DisputeReasonCategory,
   EscrowDeal,
   HalachicDisputeStage,
+  ManuscriptCheckResult,
   MediaAsset,
   OcrVerificationResult,
 } from '../types';
@@ -33,6 +35,7 @@ interface DisputeProtocolModalProps {
   deal: EscrowDeal | null;
   existingDispute?: DisputeCase | null;
   ocrReports: OcrVerificationResult[];
+  manuscriptChecks?: ManuscriptCheckResult[];
   mediaAssets: MediaAsset[];
   onAddAssets: (newAssets: MediaAsset[]) => void;
   onUpdateAsset: (assetId: string, patch: Partial<MediaAsset>) => void;
@@ -44,6 +47,7 @@ interface DisputeProtocolModalProps {
     deal: EscrowDeal,
     outcome: 'release_to_seller' | 'refund_to_buyer' | 'partial_split'
   ) => void;
+  onOpenManuscriptModal?: () => void;
   onNotify: (msg: string, variant?: 'success' | 'info' | 'warning' | 'error') => void;
   onClose: () => void;
 }
@@ -54,6 +58,7 @@ export function DisputeProtocolModal({
   deal,
   existingDispute,
   ocrReports,
+  manuscriptChecks = [],
   mediaAssets,
   onAddAssets,
   onUpdateAsset,
@@ -61,6 +66,7 @@ export function DisputeProtocolModal({
   onCreateDispute,
   onUpdateDispute,
   onResolveDispute,
+  onOpenManuscriptModal,
   onNotify,
   onClose,
 }: DisputeProtocolModalProps) {
@@ -483,6 +489,53 @@ export function DisputeProtocolModal({
                   </div>
                 </div>
               )}
+
+              {/* Cite saved Manuscript AI/CV Pre-Check Digests (Module T) */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-semibold text-slate-700">
+                    {t.msTitle} ({manuscriptChecks.length})
+                  </div>
+                  {onOpenManuscriptModal && (
+                    <button
+                      type="button"
+                      onClick={onOpenManuscriptModal}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 hover:underline"
+                    >
+                      <Microscope className="h-3.5 w-3.5" />
+                      <span>{t.msCheckBtn}</span>
+                    </button>
+                  )}
+                </div>
+                {manuscriptChecks.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {manuscriptChecks.map((chk) => {
+                      const checked = evidenceIds.includes(chk.id);
+                      return (
+                        <button
+                          key={chk.id}
+                          type="button"
+                          onClick={() =>
+                            setEvidenceIds((prev) =>
+                              checked ? prev.filter((x) => x !== chk.id) : [...prev, chk.id]
+                            )
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
+                            checked
+                              ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                              : 'border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <Microscope className="h-3.5 w-3.5" />
+                          <span dir="ltr">
+                            {chk.id} ({chk.readabilityScore}% · {chk.anomalies.length} flags)
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {/* Photo Evidence Upload via MediaUploadManager (Private Vault Bucket) */}
               <div className="space-y-2">
