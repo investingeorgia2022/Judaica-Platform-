@@ -727,6 +727,41 @@ export interface TranslationDict {
   heirSubtitle: string;
   heirTransferBtn: string;
   heirPrintTransferBtn: string;
+  // Phase 3-4 UI Localization Parity
+  loadingModule: string;
+  gabInsuredAssetsLabel: string;
+  gabOpenEscrowVault: string;
+  gabActiveGabbaiLabel: string;
+  gabActiveTreasurerLabel: string;
+  gabNoMultiSigPending: string;
+  gabMultiSigCleared: string;
+  gabCoSignBtn: string;
+  specSellerContextLabel: string;
+  specBaseFeeLabel: string;
+  specBookingRequested: string;
+  specLinkedPassport: string;
+  compDonorTypeLabel: string;
+  compDonorIndividualLabel: string;
+  compDonorCorporateLabel: string;
+  compDraftReceiptNum: string;
+  compJurisdictionLabel: string;
+  compDonorTaxIdLabel: string;
+  compContributionAmountLabel: string;
+  compItaRefLabel: string;
+  heirArchiveNewBtn: string;
+  heirSaveBtn: string;
+  heirCustodianLabel: string;
+  heirRecipientNameLabel: string;
+  heirRelationshipLabel: string;
+  heirBlessingLabel: string;
+  aucCurrentTopLabel: string;
+  aucMinIncLabel: string;
+  aucBuyNowLabel: string;
+  aucOpenEscrowBtn: string;
+  escInspectorSectionTitle: string;
+  escAssignInspectorBtn: string;
+  escAssignedLabel: string;
+  escSellerSelfLabel: string;
 }
 
 const ka: TranslationDict = {
@@ -1569,6 +1604,40 @@ const ka: TranslationDict = {
   heirSubtitle: 'შეინახეთ ოჯახური ისტორია, ფოტო/აუდიო მოგონებები და დააფიქსირეთ SHA-256 მემკვიდრეობით გადაცემა.',
   heirTransferBtn: 'მემკვიდრეზე გადაცემის ჩაწერა',
   heirPrintTransferBtn: 'გადაბარების სერტიფიკატი',
+  loadingModule: 'მოდული იტვირთება...',
+  gabInsuredAssetsLabel: 'დაზღვეული სალოცავი აქტივები:',
+  gabOpenEscrowVault: 'ესქროუ საცავის გახსნა',
+  gabActiveGabbaiLabel: 'აქტიური გაბაის ხელმომწერი',
+  gabActiveTreasurerLabel: 'აქტიური ხაზინადარის ხელმომწერი',
+  gabNoMultiSigPending: 'ამჟამად ორმაგ ხელმოწერაზე მომლოდინე გარიგებები არ არის.',
+  gabMultiSigCleared: '2/2 ხელმოწერა დადასტურებულია',
+  gabCoSignBtn: 'ხელმოწერა გაბაის პორტალში',
+  specSellerContextLabel: 'გამყიდველის კონტექსტის ID:',
+  specBaseFeeLabel: 'საბაზისო საფასური',
+  specBookingRequested: 'ჯავშანი გაგზავნილია',
+  specLinkedPassport: 'მიბმული პასპორტი:',
+  compDonorTypeLabel: 'გადამხდელის ტიპი (სეიფ 46)',
+  compDonorIndividualLabel: 'ფიზიკური პირი (35%)',
+  compDonorCorporateLabel: 'იურიდიული პირი ח"פ (23%)',
+  compDraftReceiptNum: 'საცდელი ქვითარი #',
+  compJurisdictionLabel: 'იურისდიქციის ფორმატი',
+  compDonorTaxIdLabel: 'შემომწირველი და საგადასახადო ID',
+  compContributionAmountLabel: 'შემოწირულობის თანხა',
+  compItaRefLabel: 'ITA რეგისტრაციის / დადასტურების რეფ.',
+  heirArchiveNewBtn: 'ახალი რელიკვიის დამატება',
+  heirSaveBtn: 'ოჯახურ საცავში შენახვა',
+  heirCustodianLabel: 'მცველი:',
+  heirRecipientNameLabel: 'შემდეგი თაობის მიმღების სახელი',
+  heirRelationshipLabel: 'ოჯახური კავშირი',
+  heirBlessingLabel: 'L’Dor V’Dor კურთხევის ჩანაწერი',
+  aucCurrentTopLabel: 'მიმდინარე მაქსიმუმი',
+  aucMinIncLabel: 'მინ. ბიჯი',
+  aucBuyNowLabel: 'მყისიერი ყიდვა',
+  aucOpenEscrowBtn: 'ესქროუს გახსნა',
+  escInspectorSectionTitle: 'დამოუკიდებელი ესქროუ მაგიაჰი / ინსპექტორი (COI დაცული)',
+  escAssignInspectorBtn: 'ინსპექტორის დანიშვნა',
+  escAssignedLabel: 'დანიშნულია:',
+  escSellerSelfLabel: 'გამყიდველი / თვითონ',
 };
 
 const en: TranslationDict = {
@@ -2411,6 +2480,40 @@ const en: TranslationDict = {
   heirSubtitle: 'Preserve multi-generational family provenance, media memories, and cryptographic Next-Generation Handover Certificates.',
   heirTransferBtn: 'Record Heir Transfer',
   heirPrintTransferBtn: 'Print Transfer Certificate',
+  loadingModule: 'Loading module...',
+  gabInsuredAssetsLabel: 'Insured Sanctuary Assets:',
+  gabOpenEscrowVault: 'Open Full Escrow Vault',
+  gabActiveGabbaiLabel: 'Active Synagogue Gabbai Signer',
+  gabActiveTreasurerLabel: 'Active Synagogue Treasurer Signer',
+  gabNoMultiSigPending: 'No high-value communal escrow deals awaiting co-signature right now.',
+  gabMultiSigCleared: '2/2 Signatures Cleared',
+  gabCoSignBtn: 'Co-Sign in Gabbai Portal',
+  specSellerContextLabel: 'Active Seller Context ID:',
+  specBaseFeeLabel: 'Base Fee',
+  specBookingRequested: 'Booking Requested',
+  specLinkedPassport: 'Linked Passport:',
+  compDonorTypeLabel: 'Taxpayer Type (Sec. 46)',
+  compDonorIndividualLabel: 'Individual (35%)',
+  compDonorCorporateLabel: 'Corporate ח"פ (23%)',
+  compDraftReceiptNum: 'Draft Receipt #',
+  compJurisdictionLabel: 'Jurisdiction Format',
+  compDonorTaxIdLabel: 'Donor & Tax Identifier',
+  compContributionAmountLabel: 'Contribution Amount',
+  compItaRefLabel: 'ITA Allocation / Substantiation Ref',
+  heirArchiveNewBtn: 'Archive New Heirloom',
+  heirSaveBtn: 'Save to Family Heirloom Vault',
+  heirCustodianLabel: 'Custodian:',
+  heirRecipientNameLabel: 'Next-Generation Recipient Name',
+  heirRelationshipLabel: 'Family Relationship',
+  heirBlessingLabel: 'L’Dor V’Dor Blessing Note',
+  aucCurrentTopLabel: 'Current Top',
+  aucMinIncLabel: 'Min Increment',
+  aucBuyNowLabel: 'Buy Now',
+  aucOpenEscrowBtn: 'Open Escrow',
+  escInspectorSectionTitle: 'Independent Escrow Magiah / Inspector (COI Protected)',
+  escAssignInspectorBtn: 'Assign Inspector',
+  escAssignedLabel: 'Assigned:',
+  escSellerSelfLabel: 'Seller / Self',
 };
 
 const he: TranslationDict = {
@@ -3253,6 +3356,40 @@ const he: TranslationDict = {
   heirSubtitle: 'שימור סיפור משפחתי, תיעוד מדיה והפקת תעודת העברת בעלות קריפטוגרפית (SHA-256) לדור הבא.',
   heirTransferBtn: 'תעד העברה ליורש',
   heirPrintTransferBtn: 'תעודת העברת מורשת',
+  loadingModule: 'טוען מודול...',
+  gabInsuredAssetsLabel: 'נכסי בית הכנסת המבוטחים:',
+  gabOpenEscrowVault: 'פתח כספת אסקרו מלאה',
+  gabActiveGabbaiLabel: 'גבאי חותם פעיל',
+  gabActiveTreasurerLabel: 'גזבר חותם פעיל',
+  gabNoMultiSigPending: 'אין עסקאות קהילתיות הממתינות כרגע לחתימה כפולה.',
+  gabMultiSigCleared: '2/2 חתימות אושרו',
+  gabCoSignBtn: 'חתום בפורטל הגבאי',
+  specSellerContextLabel: 'מזהה מוכר לבדיקת ניגוד עניינים:',
+  specBaseFeeLabel: 'עלות בסיס',
+  specBookingRequested: 'הבקשה נשלחה',
+  specLinkedPassport: 'דרכון מקושר:',
+  compDonorTypeLabel: 'סוג תורם (סעיף 46)',
+  compDonorIndividualLabel: 'יחיד (35%)',
+  compDonorCorporateLabel: 'חברה ח"פ (23%)',
+  compDraftReceiptNum: 'טיוטת קבלה #',
+  compJurisdictionLabel: 'פורמט רגולטורי',
+  compDonorTaxIdLabel: 'שם ומזהה תורם',
+  compContributionAmountLabel: 'סכום התרומה',
+  compItaRefLabel: 'מזהה הקצאה / אישור רשות המיסים',
+  heirArchiveNewBtn: 'הוסף פריט מורשת',
+  heirSaveBtn: 'שמור בכספת המורשת המשפחתית',
+  heirCustodianLabel: 'אפוטרופוס נוכחי:',
+  heirRecipientNameLabel: 'שם היורש / המקבל בדור הבא',
+  heirRelationshipLabel: 'קרבה משפחתית',
+  heirBlessingLabel: 'ברכת לדור ודור',
+  aucCurrentTopLabel: 'הצעה מובילה',
+  aucMinIncLabel: 'קפיצה מינימלית',
+  aucBuyNowLabel: 'רכישה מיידית',
+  aucOpenEscrowBtn: 'פתח אסקרו',
+  escInspectorSectionTitle: 'מגיה / בודק עצמאי באסקרו (נעילת ניגוד עניינים)',
+  escAssignInspectorBtn: 'שבץ בודק עצמאי',
+  escAssignedLabel: 'משובץ:',
+  escSellerSelfLabel: 'מוכר / עצמי',
 };
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {

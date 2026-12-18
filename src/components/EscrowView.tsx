@@ -19,10 +19,13 @@ import type {
   DisputeCase,
   EscrowDeal,
   EscrowStatus,
+  IndependentSpecialist,
   StolenScrollAlert,
 } from '../types';
 import type { TranslationDict } from '../i18n/translations';
-import { checkHashAgainstStolenRegistry } from '../services/trustService';
+import { SEED_SPECIALISTS } from '../data/seedData';
+import { doesDealRequireMultiSig } from '../services/escrowService';
+import { canAssignInspector, checkHashAgainstStolenRegistry } from '../services/trustService';
 import { formatMoneyFromUSD } from '../utils/currency';
 
 interface EscrowViewProps {
@@ -31,6 +34,7 @@ interface EscrowViewProps {
   deals: EscrowDeal[];
   disputes: DisputeCase[];
   stolenAlerts?: StolenScrollAlert[];
+  specialists?: IndependentSpecialist[];
   onApproveProof: (dealId: string) => void;
   onMarkShipped: (dealId: string, trackingCode: string) => void;
   onConfirmDelivery: (dealId: string) => void;
@@ -38,6 +42,7 @@ interface EscrowViewProps {
   onOpenDispute: (dealId: string, reason: string) => void;
   onOpenDisputeProtocol: (deal: EscrowDeal) => void;
   onResolveDispute: (dealId: string, outcome: 'release_to_seller' | 'refund_to_buyer') => void;
+  onAssignInspector?: (dealId: string, inspectorId: string, inspectorLabel: string) => void;
   onOpenManuscriptModal?: () => void;
   onNavigateTab?: (tab: ActiveTab) => void;
 }
@@ -48,6 +53,7 @@ export function EscrowView({
   deals,
   disputes,
   stolenAlerts = [],
+  specialists = SEED_SPECIALISTS,
   onApproveProof,
   onMarkShipped,
   onConfirmDelivery,
@@ -55,6 +61,7 @@ export function EscrowView({
   onOpenDispute,
   onOpenDisputeProtocol,
   onResolveDispute,
+  onAssignInspector,
   onOpenManuscriptModal,
   onNavigateTab,
 }: EscrowViewProps) {
@@ -65,6 +72,7 @@ export function EscrowView({
   const [disputeOpenDealId, setDisputeOpenDealId] = useState<string | null>(null);
   const [confirmReleaseDealId, setConfirmReleaseDealId] = useState<string | null>(null);
   const [expandedAuditIds, setExpandedAuditIds] = useState<Record<string, boolean>>({});
+  const [inspectorSelections, setInspectorSelections] = useState<Record<string, string>>({});
 
   const filteredDeals = deals.filter((deal) => {
     if (deptFilter !== 'all' && deal.department !== deptFilter) return false;
@@ -167,9 +175,26 @@ export function EscrowView({
             );
             const stolenMatch = checkHashAgainstStolenRegistry(deal.hash, stolenAlerts);
             const multiSig = deal.gabbaiMultiSig;
+            const multiSigRequired = doesDealRequireMultiSig(deal);
             const multiSigLocked = Boolean(
-              multiSig?.required && (!multiSig.gabbaiApprovedBy || !multiSig.treasurerApprovedBy)
+              multiSigRequired && (!multiSig?.gabbaiApprovedBy || !multiSig?.treasurerApprovedBy)
             );
+            const isActiveDeal =
+              deal.status === 'inEscrow' || deal.status === 'shipped' || deal.status === 'inspection';
+            const selectedInspectorId =
+              inspectorSelections[deal.id] ??
+              deal.assignedInspectorId ??
+              specialists[0]?.entityId ??
+              '';
+            const selectedSpec = specialists.find((s) => s.entityId === selectedInspectorId);
+            const selectedInspectorLabel =
+              selectedSpec?.fullName ??
+              (selectedInspectorId === deal.storeId
+                ? `Seller / Self (${deal.storeId})`
+                : selectedInspectorId);
+            const inspectorCoi = selectedInspectorId
+              ? canAssignInspector(deal.storeId, selectedInspectorId)
+              : { allowed: false, reason: 'Select an independent inspector.' };
 
             const statusColor =
               deal.status === 'completed'
@@ -252,9 +277,9 @@ export function EscrowView({
                     {deal.bundleItems && deal.bundleItems.length > 0 && (
                       <div className="space-y-1.5">
                         <p className="font-semibold text-slate-700">{t.bundleItemsLabel}</p>
-                        {deal.bundleItems.map((bi, idx) => (
+                        {deal.bundleItems.map((bi) => (
                           <div
-                            key={`${bi.itemId}-${idx}`}
+                            key={`${bi.itemId}-${bi.customSpec?.mode || 'std'}-${bi.customSpec?.dedicationText || 'plain'}-${bi.qty}`}
                             className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-1.5 text-slate-600"
                           >
                             <span>
@@ -368,12 +393,12 @@ export function EscrowView({
                     </div>
                   )}
 
-                  {multiSig?.required && (
+                  {multiSigRequired && (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950">
                       <div className="flex items-center gap-2">
                         <KeyRound className="h-4 w-4 text-indigo-700 shrink-0" />
                         <span>
-                          <strong>{t.gabMultiSigTitle}:</strong> Gabbai ({multiSig.gabbaiApprovedBy || 'Pending'}) · Treasurer ({multiSig.treasurerApprovedBy || 'Pending'})
+                          <strong>{t.gabMultiSigTitle}:</strong> Gabbai ({multiSig?.gabbaiApprovedBy || 'Pending'}) · Treasurer ({multiSig?.treasurerApprovedBy || 'Pending'})
                         </span>
                       </div>
                       {multiSigLocked && onNavigateTab && (
@@ -382,8 +407,68 @@ export function EscrowView({
                           onClick={() => onNavigateTab('gabbai')}
                           className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
                         >
-                          Co-Sign in Gabbai Portal
+                          {t.gabCoSignBtn}
                         </button>
+                      )}
+                    </div>
+                  )}
+
+                  {(isActiveDeal || deal.assignedInspectorId) && (
+                    <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                          <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                          <span>{t.escInspectorSectionTitle}</span>
+                        </span>
+                        {deal.assignedInspectorId && (
+                          <span className="rounded-lg bg-emerald-100 px-2 py-0.5 font-mono-code text-[11px] font-semibold text-emerald-900" dir="ltr">
+                            {t.escAssignedLabel} {deal.assignedInspectorId}
+                          </span>
+                        )}
+                      </div>
+                      {isActiveDeal && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={selectedInspectorId}
+                            onChange={(e) =>
+                              setInspectorSelections((prev) => ({
+                                ...prev,
+                                [deal.id]: e.target.value,
+                              }))
+                            }
+                            className="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                          >
+                            <option value={deal.storeId}>
+                              {t.escSellerSelfLabel} ({deal.storeId}) — COI
+                            </option>
+                            {specialists.map((spec) => (
+                              <option key={spec.id} value={spec.entityId}>
+                                {spec.fullName} ({spec.entityId} · {spec.role})
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={!inspectorCoi.allowed || !onAssignInspector}
+                            onClick={() => {
+                              if (!inspectorCoi.allowed || !onAssignInspector) return;
+                              onAssignInspector(deal.id, selectedInspectorId, selectedInspectorLabel);
+                            }}
+                            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              inspectorCoi.allowed && onAssignInspector
+                                ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                : 'cursor-not-allowed bg-slate-200 text-slate-500'
+                            }`}
+                          >
+                            {t.escAssignInspectorBtn}
+                          </button>
+                        </div>
+                      )}
+                      {isActiveDeal && !inspectorCoi.allowed && inspectorCoi.reason && (
+                        <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-900">
+                          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                          <span>{inspectorCoi.reason}</span>
+                        </div>
                       )}
                     </div>
                   )}
@@ -545,9 +630,9 @@ export function EscrowView({
                 {/* Expandable Audit Log */}
                 {auditExpanded && (
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2">
-                    {deal.auditLog.map((entry, idx) => (
+                    {deal.auditLog.map((entry) => (
                       <div
-                        key={idx}
+                        key={`${entry.timestamp}-${entry.status}-${entry.actor}`}
                         className="flex flex-col justify-between gap-1 border-b border-slate-200/70 pb-2 text-xs last:border-b-0 last:pb-0 sm:flex-row"
                       >
                         <div>

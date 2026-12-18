@@ -16,7 +16,11 @@ interface BottomNavProps {
 
 export function BottomNav({ t, activeTab, onSelectTab }: BottomNavProps) {
   const isHubActive =
-    activeTab === 'dashboard' || activeTab === 'store' || activeTab === 'bot';
+    activeTab === 'dashboard' ||
+    activeTab === 'store' ||
+    activeTab === 'bot' ||
+    activeTab === 'business' ||
+    activeTab === 'maaser';
 
   const tabs: {
     id: ActiveTab;

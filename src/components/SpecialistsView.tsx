@@ -82,7 +82,7 @@ export function SpecialistsView({
   };
 
   return (
-    <section className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <section className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -140,12 +140,13 @@ export function SpecialistsView({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <label className="font-semibold text-indigo-950">Active Seller Context ID:</label>
+          <label className="font-semibold text-indigo-950">{t.specSellerContextLabel}</label>
           <input
             type="text"
             value={sellerContextId}
             onChange={(e) => setSellerContextId(e.target.value)}
             className="w-32 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-mono text-xs"
+            dir="ltr"
           />
         </div>
       </div>
@@ -204,7 +205,9 @@ export function SpecialistsView({
                     onClick={() => onNavigateTab('trust')}
                     className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
                   >
-                    <span>Linked Passport: {passport.id}</span>
+                    <span>
+                      {t.specLinkedPassport} <span dir="ltr">{passport.id}</span>
+                    </span>
                     <ExternalLink className="h-3 w-3" />
                   </button>
                 )}
@@ -219,7 +222,7 @@ export function SpecialistsView({
 
               <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                 <div>
-                  <div className="text-[11px] text-slate-500">Base Fee</div>
+                  <div className="text-[11px] text-slate-500">{t.specBaseFeeLabel}</div>
                   <div className="text-sm font-bold text-slate-950 tabular-nums">
                     {formatMoneyFromUSD(spec.baseFeeUSD, currency)}
                   </div>
@@ -230,7 +233,7 @@ export function SpecialistsView({
                   onClick={() => handleRequestBooking(spec)}
                   className="rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 disabled:bg-slate-300 disabled:text-slate-600"
                 >
-                  {alreadyBooked ? 'Booking Requested' : t.specRequestBookingBtn}
+                  {alreadyBooked ? t.specBookingRequested : t.specRequestBookingBtn}
                 </button>
               </div>
             </article>

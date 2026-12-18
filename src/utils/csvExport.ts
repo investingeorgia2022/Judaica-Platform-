@@ -3,12 +3,15 @@ export function exportRowsToCsv(
   headers: string[],
   rows: (string | number | boolean | undefined | null)[][]
 ): void {
+  const formulaPrefixRegex = /^[\t\r\n ]*[=+\-@]/;
+
   const escapeCell = (val: string | number | boolean | undefined | null): string => {
-    const str = val === undefined || val === null ? '' : String(val);
-    if (/[",\n\r]/.test(str)) {
-      return `"${str.replace(/"/g, '""')}"`;
+    const raw = val === undefined || val === null ? '' : String(val);
+    const neutralized = formulaPrefixRegex.test(raw) ? `'${raw}` : raw;
+    if (/[",\n\r]/.test(neutralized)) {
+      return `"${neutralized.replace(/"/g, '""')}"`;
     }
-    return str;
+    return neutralized;
   };
 
   const lines = [

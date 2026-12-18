@@ -215,7 +215,7 @@ export function CertificateOcrModal({
                             : 'border-slate-800 bg-slate-900 text-slate-500'
                       }`}
                     >
-                      <div className="mb-1 text-[10px] font-mono-code opacity-75">
+                      <div className="mb-1 text-[10px] font-mono-code opacity-75" dir="ltr">
                         0{idx + 1}
                       </div>
                       <div className="font-medium leading-snug">{stageLabel(st)}</div>
@@ -305,8 +305,8 @@ export function CertificateOcrModal({
               {result.anomalies.length > 0 && (
                 <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-xs text-rose-900">
                   <ul className="list-disc space-y-1 ps-4">
-                    {result.anomalies.map((anom, i) => (
-                      <li key={i}>{anom}</li>
+                    {result.anomalies.map((anom) => (
+                      <li key={`anom-${anom}`}>{anom}</li>
                     ))}
                   </ul>
                 </div>

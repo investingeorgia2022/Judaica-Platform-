@@ -422,10 +422,18 @@ export function MarketplaceView({
                       </button>
                       <button
                         type="button"
+                        disabled={
+                          item.stockQty <= 0 ||
+                          item.status === 'reserved' ||
+                          item.status === 'sold' ||
+                          item.status === 'draft'
+                        }
                         onClick={() => onBuyViaEscrow(item, buyerName)}
-                        className="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                        className="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
                       >
-                        {t.buyViaEscrowBtn}
+                        {item.stockQty <= 0 || item.status === 'reserved' || item.status === 'sold'
+                          ? t.inventoryStatuses[item.status] || t.statusReserved
+                          : t.buyViaEscrowBtn}
                       </button>
                     </div>
                   </div>
@@ -653,6 +661,12 @@ export function MarketplaceView({
                     </button>
                     <button
                       type="button"
+                      disabled={
+                        detailItem.stockQty <= 0 ||
+                        detailItem.status === 'reserved' ||
+                        detailItem.status === 'sold' ||
+                        detailItem.status === 'draft'
+                      }
                       onClick={() => {
                         onBuyViaEscrow(
                           detailItem,
@@ -663,9 +677,13 @@ export function MarketplaceView({
                         );
                         setDetailItem(null);
                       }}
-                      className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
                     >
-                      {t.buyViaEscrowBtn}
+                      {detailItem.stockQty <= 0 ||
+                      detailItem.status === 'reserved' ||
+                      detailItem.status === 'sold'
+                        ? t.inventoryStatuses[detailItem.status] || t.statusReserved
+                        : t.buyViaEscrowBtn}
                     </button>
                   </div>
                 </div>

@@ -151,6 +151,7 @@ export interface StoreFinancialSummary {
   grossVolumeUSD: number;
   stamGrossUSD: number;
   judaicaGrossUSD: number;
+  serviceGrossUSD: number;
   heldInEscrowUSD: number;
   availableNetPayoutUSD: number;
   platformFeesUSD: number;
@@ -177,6 +178,7 @@ export function computeStoreFinancials(
   let completedLiveGross = 0;
   let stamLive = 0;
   let judaicaLive = 0;
+  let serviceLive = 0;
   let heldInEscrowUSD = 0;
   let completedNetPayout = 0;
   let platformFeesUSD = 0;
@@ -197,6 +199,7 @@ export function computeStoreFinancials(
       completedNetPayout += net;
       platformFeesUSD += fee;
       if (deal.department === 'stam') stamLive += deal.amountUSD;
+      else if (deal.department === 'service') serviceLive += deal.amountUSD;
       else judaicaLive += deal.amountUSD;
     } else if (
       deal.status === 'inEscrow' ||
@@ -231,6 +234,7 @@ export function computeStoreFinancials(
     grossVolumeUSD,
     stamGrossUSD,
     judaicaGrossUSD,
+    serviceGrossUSD: serviceLive,
     heldInEscrowUSD,
     availableNetPayoutUSD,
     platformFeesUSD: baselineFee + platformFeesUSD,

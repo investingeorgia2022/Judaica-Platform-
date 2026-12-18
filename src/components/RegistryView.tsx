@@ -243,7 +243,7 @@ export function RegistryView({
                 <CheckCircle2 className="h-4 w-4" />
                 <span>{t.registryVerifiedFound}</span>
                 {matchedItem.ocrVerified && (
-                  <span className="font-mono-code text-[11px] text-indigo-700">· OCR ✓</span>
+                  <span className="font-mono-code text-[11px] text-indigo-700" dir="ltr">· OCR ✓</span>
                 )}
               </div>
               <span className="font-mono-code text-xs font-semibold text-slate-500" dir="ltr">

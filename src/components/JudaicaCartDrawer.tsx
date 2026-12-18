@@ -73,6 +73,22 @@ export function JudaicaCartDrawer({
   const discountUSD = couponResult?.valid ? couponResult.discountUSD : 0;
   const totalUSD = Math.max(0, subtotalUSD - discountUSD);
 
+  const qtyByItemId = new Map<string, number>();
+  for (const line of cart) {
+    qtyByItemId.set(line.itemId, (qtyByItemId.get(line.itemId) || 0) + line.quantity);
+  }
+  const hasStockConflict = cart.some((line) => {
+    const src = items.find((i) => i.id === line.itemId);
+    const totalReq = qtyByItemId.get(line.itemId) || 0;
+    return (
+      !src ||
+      src.status === 'reserved' ||
+      src.status === 'sold' ||
+      src.status === 'draft' ||
+      totalReq > src.stockQty
+    );
+  });
+
   function handleApplyCoupon() {
     const res = validateAndComputeCoupon(coupons, couponInput, subtotalUSD);
     if (res.valid && res.coupon) {
@@ -125,6 +141,14 @@ export function JudaicaCartDrawer({
           ) : (
             cart.map((line) => {
               const sourceItem = items.find((i) => i.id === line.itemId);
+              const itemTotalQtyInCart = qtyByItemId.get(line.itemId) || 0;
+              const canIncrease = Boolean(
+                sourceItem &&
+                  sourceItem.status !== 'reserved' &&
+                  sourceItem.status !== 'sold' &&
+                  sourceItem.status !== 'draft' &&
+                  itemTotalQtyInCart < sourceItem.stockQty
+              );
               return (
                 <div
                   key={line.cartLineId}
@@ -188,9 +212,15 @@ export function JudaicaCartDrawer({
                       </span>
                       <button
                         type="button"
+                        disabled={!canIncrease}
                         onClick={() => onUpdateQty(line.cartLineId, 1)}
-                        className="p-1.5 text-slate-600 hover:bg-slate-50"
+                        className="p-1.5 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35"
                         aria-label="Increase quantity"
+                        title={
+                          sourceItem
+                            ? `Available stock: ${sourceItem.stockQty}`
+                            : 'Unavailable'
+                        }
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -295,8 +325,15 @@ export function JudaicaCartDrawer({
               </div>
             </div>
 
+            {hasStockConflict && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                One or more items exceed available stock or are already reserved. Reduce quantity or remove unavailable items to checkout.
+              </div>
+            )}
+
             <button
               type="button"
+              disabled={hasStockConflict}
               onClick={() => {
                 onCheckoutEscrow({
                   buyerName,
@@ -306,7 +343,7 @@ export function JudaicaCartDrawer({
                 });
                 onClose();
               }}
-              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
             >
               {t.cartCheckoutEscrowBtn}
             </button>

@@ -315,8 +315,8 @@ export function TrustCenterView({
                       dir="rtl"
                       className="flex flex-wrap justify-center gap-3 rounded-xl border border-amber-200/80 bg-[#fcf6e8] py-3 px-2 font-serif text-xl font-bold text-slate-950"
                     >
-                      {psp.specimenSampleLetters.map((word, idx) => (
-                        <span key={idx}>{word}</span>
+                      {psp.specimenSampleLetters.map((word) => (
+                        <span key={`${psp.id}-${word}`}>{word}</span>
                       ))}
                     </div>
                     <p className="text-[11px] text-slate-600">{psp.specimenTitle}</p>

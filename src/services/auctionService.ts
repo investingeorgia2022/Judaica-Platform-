@@ -8,13 +8,38 @@ export interface SplitPayoutBreakdown {
   soferMakerPayoutUSD: number;
   autoMaaser10USD: number;
   netAfterMaaserUSD: number;
+  deductionsCapped?: boolean;
 }
 
 export function computeSplitPayoutBreakdown(config: SplitPayoutConfig): SplitPayoutBreakdown {
-  const gross = Math.max(0, config.grossSaleUSD);
-  const magiah = Math.min(gross, Math.max(0, config.magiahFeeUSD));
-  const consignment = Math.round(((gross * Math.max(0, config.consignmentPercent)) / 100) * 100) / 100;
-  const platformFee = Math.round(((gross * Math.max(0, config.platformFeePercent)) / 100) * 100) / 100;
+  const gross = Math.max(0, Number.isFinite(config.grossSaleUSD) ? config.grossSaleUSD : 0);
+  const rawMagiah = Math.max(0, Number.isFinite(config.magiahFeeUSD) ? config.magiahFeeUSD : 0);
+  const rawConsignment =
+    Math.round(
+      ((gross * Math.max(0, Number.isFinite(config.consignmentPercent) ? config.consignmentPercent : 0)) /
+        100) *
+        100
+    ) / 100;
+  const rawPlatformFee =
+    Math.round(
+      ((gross *
+        Math.max(0, Number.isFinite(config.platformFeePercent) ? config.platformFeePercent : 0)) /
+        100) *
+        100
+    ) / 100;
+
+  const magiah = Math.min(gross, Math.round(rawMagiah * 100) / 100);
+  const remainingAfterMagiah = Math.max(0, Math.round((gross - magiah) * 100) / 100);
+  const consignment = Math.min(remainingAfterMagiah, rawConsignment);
+  const remainingAfterConsignment = Math.max(
+    0,
+    Math.round((remainingAfterMagiah - consignment) * 100) / 100
+  );
+  const platformFee = Math.min(remainingAfterConsignment, rawPlatformFee);
+
+  const deductionsCapped =
+    Math.round((rawMagiah + rawConsignment + rawPlatformFee) * 100) / 100 > gross;
+
   const soferMakerPayout = Math.max(
     0,
     Math.round((gross - magiah - consignment - platformFee) * 100) / 100
@@ -35,6 +60,7 @@ export function computeSplitPayoutBreakdown(config: SplitPayoutConfig): SplitPay
     soferMakerPayoutUSD: soferMakerPayout,
     autoMaaser10USD: autoMaaser10,
     netAfterMaaserUSD: netAfterMaaser,
+    deductionsCapped,
   };
 }
 
@@ -62,7 +88,7 @@ export function createEscrowFromAcceptedAuction(params: {
     customProofStatus: 'not_required',
     hash: `0xauc${params.lot.id.toLowerCase().replace(/[^a-z0-9]/g, '')}99`,
     gabbaiMultiSig: highValue
-      ? { required: false, thresholdUSD: 1000 }
+      ? { required: true, thresholdUSD: 1000 }
       : undefined,
     createdAt: now,
     updatedAt: now,

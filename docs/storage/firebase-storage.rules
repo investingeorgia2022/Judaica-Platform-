@@ -14,12 +14,14 @@ service firebase.storage {
     }
 
     function isValidPublicImage() {
-      return request.resource.size <= 5 * 1024 * 1024
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(webp|jpeg|png)');
     }
 
     function isValidPrivateAsset() {
-      return request.resource.size <= 10 * 1024 * 1024
+      return request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
         && (
           request.resource.contentType.matches('image/(webp|jpeg|png)')
           || request.resource.contentType == 'application/pdf'
@@ -29,22 +31,41 @@ service firebase.storage {
     // Public store catalog assets: logos, banners, items, campaigns
     match /stores/{ownerUid}/{storeId}/public/{allPaths=**} {
       allow read: if true;
-      allow write: if isOwner(ownerUid) && isValidPublicImage();
+      allow create, update: if isOwner(ownerUid) && isValidPublicImage();
       allow delete: if isOwner(ownerUid);
     }
 
-    // Private certificates & manuscript scans
+    // Private certificates
     match /private/{ownerUid}/certificates/{allPaths=**} {
       allow read: if isOwner(ownerUid) || isArbitrator();
-      allow write: if isOwner(ownerUid) && isValidPrivateAsset();
+      allow create, update: if isOwner(ownerUid) && isValidPrivateAsset();
       allow delete: if isOwner(ownerUid);
     }
 
     // Private dispute evidence
     match /private/{ownerUid}/disputes/{allPaths=**} {
       allow read: if isOwner(ownerUid) || isArbitrator();
-      allow write: if isOwner(ownerUid) && isValidPrivateAsset();
+      allow create, update: if isOwner(ownerUid) && isValidPrivateAsset();
       allow delete: if isOwner(ownerUid);
+    }
+
+    // Private STaM manuscript AI/CV pre-check scans
+    match /private/{ownerUid}/manuscript_scan/{allPaths=**} {
+      allow read: if isOwner(ownerUid) || isArbitrator();
+      allow create, update: if isOwner(ownerUid) && isValidPrivateAsset();
+      allow delete: if isOwner(ownerUid);
+    }
+
+    // Private generational heirloom provenance media
+    match /private/{ownerUid}/heirloom_media/{allPaths=**} {
+      allow read: if isOwner(ownerUid) || isArbitrator();
+      allow create, update: if isOwner(ownerUid) && isValidPrivateAsset();
+      allow delete: if isOwner(ownerUid);
+    }
+
+    // Explicit default-deny for any unmatched paths
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

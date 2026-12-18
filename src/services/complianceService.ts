@@ -1,7 +1,76 @@
 import type { CustomsCorridor, TaxReceiptDraft, TaxReceiptJurisdiction } from '../types';
 
-export function computeIsraelSec46TaxCreditUSD(amountUSD: number): number {
-  return Math.round(Math.max(0, amountUSD) * 0.35 * 100) / 100;
+import { convertFromUSD } from '../utils/currency';
+
+export const IL_SEC46_2026_MIN_ILS = 207;
+export const IL_SEC46_2026_MAX_ILS = 10_354_816;
+export const IL_SEC46_INDIVIDUAL_RATE = 0.35;
+export const IL_SEC46_CORPORATE_RATE = 0.23;
+export const IL_SEC46_INCOME_CAP_PERCENT = 30;
+
+export type Sec46DonorType = 'individual' | 'corporate';
+
+export interface IsraelSec46Evaluation {
+  amountUSD: number;
+  amountILS: number;
+  ilsRate: number;
+  donorType: Sec46DonorType;
+  creditRate: number;
+  eligible: boolean;
+  reason?: 'below_min' | 'above_max';
+  estimatedCreditUSD: number;
+  estimatedCreditILS: number;
+  incomeCapAdvisory: string;
+}
+
+export function isAnonymousOrBlankDonor(donorName: string, donorIdOrCompanyNumber: string): boolean {
+  const cleanName = donorName.trim().toLowerCase();
+  const cleanId = donorIdOrCompanyNumber.trim().toLowerCase();
+  if (!cleanName || !cleanId) return true;
+  const blockedTokens = new Set(['anonymous', 'anon', 'אנונימי', 'n/a', 'none', 'unknown']);
+  return blockedTokens.has(cleanName) || blockedTokens.has(cleanId);
+}
+
+export function evaluateIsraelSec46Credit(
+  amountUSD: number,
+  donorType: Sec46DonorType = 'individual'
+): IsraelSec46Evaluation {
+  const safeUSD = Math.max(0, Number.isFinite(amountUSD) ? amountUSD : 0);
+  const ilsRate = Math.max(0.01, convertFromUSD(1, 'ILS'));
+  const amountILS = Math.round(safeUSD * ilsRate * 100) / 100;
+  const creditRate =
+    donorType === 'corporate' ? IL_SEC46_CORPORATE_RATE : IL_SEC46_INDIVIDUAL_RATE;
+
+  let reason: IsraelSec46Evaluation['reason'];
+  if (amountILS < IL_SEC46_2026_MIN_ILS) {
+    reason = 'below_min';
+  } else if (amountILS > IL_SEC46_2026_MAX_ILS) {
+    reason = 'above_max';
+  }
+
+  const eligible = !reason;
+  const estimatedCreditUSD = eligible ? Math.round(safeUSD * creditRate * 100) / 100 : 0;
+  const estimatedCreditILS = eligible ? Math.round(amountILS * creditRate * 100) / 100 : 0;
+
+  return {
+    amountUSD: safeUSD,
+    amountILS,
+    ilsRate,
+    donorType,
+    creditRate,
+    eligible,
+    reason,
+    estimatedCreditUSD,
+    estimatedCreditILS,
+    incomeCapAdvisory: `Israeli Sec. 46 tax credit is capped at ${IL_SEC46_INCOME_CAP_PERCENT}% of annual taxable income (excess carries forward up to 3 tax years).`,
+  };
+}
+
+export function computeIsraelSec46TaxCreditUSD(
+  amountUSD: number,
+  donorType: Sec46DonorType = 'individual'
+): number {
+  return evaluateIsraelSec46Credit(amountUSD, donorType).estimatedCreditUSD;
 }
 
 export function createTaxReceiptDraft(params: {
@@ -10,6 +79,7 @@ export function createTaxReceiptDraft(params: {
   organizationRegOrEin: string;
   donorName: string;
   donorIdOrCompanyNumber: string;
+  donorType?: Sec46DonorType;
   amountUSD: number;
   paymentMethod: TaxReceiptDraft['paymentMethod'];
   postDatedCheckDue?: string;
@@ -19,6 +89,20 @@ export function createTaxReceiptDraft(params: {
 }): TaxReceiptDraft {
   const now = new Date();
   const isIsrael = params.jurisdiction === 'il_sec46_2026';
+  const donorType = params.donorType ?? 'individual';
+
+  if (isIsrael) {
+    if (isAnonymousOrBlankDonor(params.donorName, params.donorIdOrCompanyNumber)) {
+      throw new Error('SEC46_DONOR_IDENTITY_REQUIRED');
+    }
+    const sec46Eval = evaluateIsraelSec46Credit(params.amountUSD, donorType);
+    if (!sec46Eval.eligible) {
+      throw new Error(
+        sec46Eval.reason === 'below_min' ? 'SEC46_BELOW_MINIMUM_ILS' : 'SEC46_ABOVE_MAXIMUM_ILS'
+      );
+    }
+  }
+
   const seq = Math.floor(1000 + Math.random() * 8999);
   return {
     id: `TAX-DRAFT-${Date.now().toString().slice(-5)}`,
@@ -36,11 +120,11 @@ export function createTaxReceiptDraft(params: {
     postDatedCheckBankRef:
       params.paymentMethod === 'check_postdated' ? params.postDatedCheckBankRef : undefined,
     taxAuthorityAllocationPlaceholder: isIsrael
-      ? `מספר רישום · ITA-2026-PENDING-${seq}`
+      ? `מספר רישום · ITA-2026-PENDING-${seq} (${donorType === 'corporate' ? '23% ח"פ' : '35% יחיד'})`
       : `IRS-501c3-SUBSTANTIATION-${seq}`,
     noGoodsServicesProvided: params.noGoodsServicesProvided,
     nonCashDescription: params.nonCashDescription?.trim() || undefined,
-    estimatedCreditUSD: isIsrael ? computeIsraelSec46TaxCreditUSD(params.amountUSD) : 0,
+    estimatedCreditUSD: isIsrael ? computeIsraelSec46TaxCreditUSD(params.amountUSD, donorType) : 0,
     createdAt: now.toISOString(),
   };
 }

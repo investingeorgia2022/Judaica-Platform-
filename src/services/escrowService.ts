@@ -194,3 +194,33 @@ export function advanceCustomProofStatus(
     ],
   };
 }
+
+export function doesDealRequireMultiSig(deal: EscrowDeal): boolean {
+  return Boolean(
+    deal.gabbaiMultiSig?.required ||
+      (deal.amountUSD >= 1000 && deal.status !== 'completed' && deal.status !== 'refunded')
+  );
+}
+
+export function assignInspectorToDeal(
+  deal: EscrowDeal,
+  inspectorId: string,
+  inspectorName: string,
+  actor: string
+): EscrowDeal {
+  const now = new Date().toISOString();
+  return {
+    ...deal,
+    assignedInspectorId: inspectorId,
+    updatedAt: now,
+    auditLog: [
+      ...deal.auditLog,
+      {
+        timestamp: now,
+        status: deal.status,
+        note: `Independent inspector assigned (${inspectorName} · ${inspectorId}) after COI clearance.`,
+        actor,
+      },
+    ],
+  };
+}

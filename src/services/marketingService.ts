@@ -391,12 +391,17 @@ function buildDeterministicTemplate(params: GenerateMarketingParams): string {
     .join('\n');
 }
 
+function escapeTelegramHtml(raw: string): string {
+  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 export function buildTelegramPayloadPreview(text: string, itemId?: string) {
+  const parseMode = 'HTML';
   return {
     method: 'sendMessage',
     chat_id: '@kedushavault_channel',
-    text,
-    parse_mode: 'HTML',
+    text: parseMode === 'HTML' ? escapeTelegramHtml(text) : text,
+    parse_mode: parseMode,
     reply_markup: {
       inline_keyboard: [
         [

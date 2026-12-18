@@ -285,7 +285,7 @@ export function DisputeProtocolModal({
                         : 'border-slate-200 bg-slate-50 text-slate-600'
                   }`}
                 >
-                  <div className="font-mono-code text-[10px] opacity-75">0{idx + 1}</div>
+                  <div className="font-mono-code text-[10px] opacity-75" dir="ltr">0{idx + 1}</div>
                   <div className="font-semibold">{stageTitle(st)}</div>
                 </button>
               );

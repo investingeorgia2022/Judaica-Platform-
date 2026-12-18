@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
@@ -82,6 +82,18 @@ export function BusinessManagementView({
   const [role, setRole] = useState<BusinessRole>('store');
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);
   const [lotFormOpen, setLotFormOpen] = useState(false);
+
+  useEffect(() => {
+    if (!offlineModalOpen && !lotFormOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOfflineModalOpen(false);
+        setLotFormOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [offlineModalOpen, lotFormOpen]);
 
   // Offline sale/expense form
   const [txKind, setTxKind] = useState<BusinessTransaction['kind']>('sale');

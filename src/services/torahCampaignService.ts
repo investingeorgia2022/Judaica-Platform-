@@ -44,6 +44,16 @@ export function computeCampaignProgress(campaign: TorahCampaign): {
   };
 }
 
+export function nextTorahCertificateId(donorWall: TorahDonorEntry[]): string {
+  const maxSuffix = donorWall.reduce((maxVal, entry) => {
+    const match = /^TORAH-KV-(\d+)$/i.exec(entry.certificateId.trim());
+    if (!match) return maxVal;
+    const num = Number(match[1]);
+    return Number.isFinite(num) && num > maxVal ? num : maxVal;
+  }, 1000);
+  return `TORAH-KV-${maxSuffix + 1}`;
+}
+
 export async function createTorahDedicationEntry(params: {
   campaign: TorahCampaign;
   lines: TorahDedicationLine[];
@@ -59,8 +69,7 @@ export async function createTorahDedicationEntry(params: {
   donorEntry: TorahDonorEntry;
 }> {
   const totalUSD = params.lines.reduce((acc, l) => acc + l.lineTotalUSD, 0);
-  const seq = 1001 + params.campaign.donorWall.length;
-  const certificateId = `TORAH-KV-${seq}`;
+  const certificateId = nextTorahCertificateId(params.campaign.donorWall);
   const createdAt = new Date().toISOString();
   const digest = await sha256Hex(
     `${certificateId}|${params.campaign.id}|${params.donorName}|${totalUSD}|${createdAt}`

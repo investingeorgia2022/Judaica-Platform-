@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -49,6 +49,15 @@ export function MediaUploadManager({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadingCount, setUploadingCount] = useState(0);
   const [lightboxAsset, setLightboxAsset] = useState<MediaAsset | null>(null);
+
+  useEffect(() => {
+    if (!lightboxAsset) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxAsset(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxAsset]);
 
   const activeProvider = getActiveStorageProvider();
   const isPrivate =

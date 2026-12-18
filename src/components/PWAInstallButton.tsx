@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, Share, X } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
 import { usePWAInstall } from '../hooks/usePWAInstall';
@@ -10,6 +10,15 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({ t }: PWAInstallButtonProps) {
   const { canPrompt, isInstalled, isIOS, triggerInstall } = usePWAInstall();
   const [iosModalOpen, setIosModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!iosModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIosModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [iosModalOpen]);
 
   if (isInstalled || (!canPrompt && !isIOS)) {
     return null;

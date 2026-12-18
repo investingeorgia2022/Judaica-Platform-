@@ -20,7 +20,12 @@ import type {
 import {
   computeIsraelSec46TaxCreditUSD,
   createTaxReceiptDraft,
+  evaluateIsraelSec46Credit,
   getCustomsCorridorGuidance,
+  IL_SEC46_2026_MAX_ILS,
+  IL_SEC46_2026_MIN_ILS,
+  isAnonymousOrBlankDonor,
+  type Sec46DonorType,
 } from '../services/complianceService';
 import { formatMoneyFromUSD } from '../utils/currency';
 
@@ -55,6 +60,7 @@ export function ComplianceCenterView({
   const [orgReg, setOrgReg] = useState('Amuta 580112409');
   const [donorName, setDonorName] = useState('');
   const [donorId, setDonorId] = useState('');
+  const [donorType, setDonorType] = useState<Sec46DonorType>('individual');
   const [amountUSD, setAmountUSD] = useState('360');
   const [paymentMethod, setPaymentMethod] =
     useState<TaxReceiptDraft['paymentMethod']>('transfer');
@@ -75,9 +81,10 @@ export function ComplianceCenterView({
 
   const activeReceipt =
     receipts.find((r) => r.id === selectedReceiptId) || receipts[0] || null;
-  const parsedAmount = Math.max(1, Number(amountUSD) || 0);
+  const parsedAmount = Math.max(0, Number(amountUSD) || 0);
+  const sec46Evaluation = evaluateIsraelSec46Credit(parsedAmount, donorType);
   const estimatedCredit =
-    jurisdiction === 'il_sec46_2026' ? computeIsraelSec46TaxCreditUSD(parsedAmount) : 0;
+    jurisdiction === 'il_sec46_2026' ? computeIsraelSec46TaxCreditUSD(parsedAmount, donorType) : 0;
 
   const corridorInfo = getCustomsCorridorGuidance(corridor);
 
@@ -94,16 +101,39 @@ export function ComplianceCenterView({
 
   const handleSubmitReceipt = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!donorName.trim() || !donorId.trim() || parsedAmount <= 0) {
-      onNotify('Enter donor name, ID/EIN number, and positive amount.', 'warning');
+    if (parsedAmount <= 0) {
+      onNotify('Enter a positive contribution amount in USD.', 'warning');
       return;
     }
+    if (jurisdiction === 'il_sec46_2026') {
+      if (isAnonymousOrBlankDonor(donorName, donorId)) {
+        onNotify(
+          'Israel Section 46 (2026) prohibits anonymous or blank-ID drafts. Enter full donor name and Teudat Zehut / Company #. ',
+          'error'
+        );
+        return;
+      }
+      if (!sec46Evaluation.eligible) {
+        onNotify(
+          sec46Evaluation.reason === 'below_min'
+            ? `Amount (₪${sec46Evaluation.amountILS.toLocaleString()}) is below the 2026 Sec. 46 minimum of ₪${IL_SEC46_2026_MIN_ILS}.`
+            : `Amount (₪${sec46Evaluation.amountILS.toLocaleString()}) exceeds the 2026 Sec. 46 statutory ceiling of ₪${IL_SEC46_2026_MAX_ILS.toLocaleString()}.`,
+          'error'
+        );
+        return;
+      }
+    } else if (!donorName.trim() || !donorId.trim()) {
+      onNotify('Enter donor name and reference number.', 'warning');
+      return;
+    }
+
     const draft = createTaxReceiptDraft({
       jurisdiction,
       organizationName: orgName,
       organizationRegOrEin: orgReg,
       donorName,
       donorIdOrCompanyNumber: donorId,
+      donorType,
       amountUSD: parsedAmount,
       paymentMethod,
       postDatedCheckDue: postDatedDue,
@@ -124,7 +154,7 @@ export function ComplianceCenterView({
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <section className="space-y-6">
       {/* Header */}
       <div className="no-print mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -361,13 +391,66 @@ export function ComplianceCenterView({
               </label>
 
               {jurisdiction === 'il_sec46_2026' && (
-                <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs">
-                  <span className="font-semibold text-emerald-950">
-                    {t.compSec46CreditLabel}
-                  </span>
-                  <span className="font-bold text-emerald-800 tabular-nums">
-                    {formatMoneyFromUSD(estimatedCredit, currency, { showDecimals: true })}
-                  </span>
+                <div className="space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-emerald-950">{t.compDonorTypeLabel}</span>
+                    <div className="inline-flex rounded-lg border border-emerald-300 bg-white p-0.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setDonorType('individual')}
+                        className={`rounded-md px-2 py-0.5 font-semibold ${
+                          donorType === 'individual'
+                            ? 'bg-emerald-700 text-white'
+                            : 'text-emerald-900'
+                        }`}
+                      >
+                        {t.compDonorIndividualLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDonorType('corporate')}
+                        className={`rounded-md px-2 py-0.5 font-semibold ${
+                          donorType === 'corporate'
+                            ? 'bg-emerald-700 text-white'
+                            : 'text-emerald-900'
+                        }`}
+                      >
+                        {t.compDonorCorporateLabel}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-emerald-900">
+                      ILS Equivalent (1 USD = {sec46Evaluation.ilsRate.toFixed(2)} ₪)
+                    </span>
+                    <span className="font-bold text-emerald-950 tabular-nums" dir="ltr">
+                      ₪{sec46Evaluation.amountILS.toLocaleString()}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-emerald-950">
+                      {t.compSec46CreditLabel} ({Math.round(sec46Evaluation.creditRate * 100)}%)
+                    </span>
+                    <span className="font-bold text-emerald-800 tabular-nums" dir="ltr">
+                      {formatMoneyFromUSD(estimatedCredit, currency, { showDecimals: true })} (₪
+                      {sec46Evaluation.estimatedCreditILS.toLocaleString()})
+                    </span>
+                  </div>
+
+                  {!sec46Evaluation.eligible ? (
+                    <p className="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-800">
+                      {sec46Evaluation.reason === 'below_min'
+                        ? `Ineligible under 2026 Sec. 46: minimum cumulative threshold is ₪${IL_SEC46_2026_MIN_ILS} (~$${Math.ceil(IL_SEC46_2026_MIN_ILS / sec46Evaluation.ilsRate)} USD).`
+                        : `Exceeds 2026 Sec. 46 statutory ceiling of ₪${IL_SEC46_2026_MAX_ILS.toLocaleString()}.`}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-emerald-900/90">
+                      Statutory bounds met (₪{IL_SEC46_2026_MIN_ILS} – ₪
+                      {IL_SEC46_2026_MAX_ILS.toLocaleString()}). {sec46Evaluation.incomeCapAdvisory}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -420,11 +503,11 @@ export function ComplianceCenterView({
                       <p className="text-xs text-slate-500">{activeReceipt.organizationRegOrEin}</p>
                     </div>
                     <div className="text-end">
-                      <div className="text-xs font-semibold text-slate-500">Draft Receipt #</div>
-                      <div className="font-mono text-sm font-bold text-slate-950 tabular-nums">
+                      <div className="text-xs font-semibold text-slate-500">{t.compDraftReceiptNum}</div>
+                      <div className="font-mono text-sm font-bold text-slate-950 tabular-nums" dir="ltr">
                         {activeReceipt.receiptNumber}
                       </div>
-                      <div className="text-xs text-slate-500 tabular-nums">
+                      <div className="text-xs text-slate-500 tabular-nums" dir="ltr">
                         {activeReceipt.donationDate}
                       </div>
                     </div>
@@ -432,7 +515,7 @@ export function ComplianceCenterView({
 
                   <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                     <div className="rounded-xl bg-slate-50 p-3">
-                      <dt className="text-slate-500">Jurisdiction Format</dt>
+                      <dt className="text-slate-500">{t.compJurisdictionLabel}</dt>
                       <dd className="mt-0.5 font-semibold text-slate-900">
                         {activeReceipt.jurisdiction === 'il_sec46_2026'
                           ? 'Israel 2026 Terumot Yisrael (Section 46 Draft)'
@@ -440,20 +523,20 @@ export function ComplianceCenterView({
                       </dd>
                     </div>
                     <div className="rounded-xl bg-slate-50 p-3">
-                      <dt className="text-slate-500">Donor & Tax Identifier</dt>
+                      <dt className="text-slate-500">{t.compDonorTaxIdLabel}</dt>
                       <dd className="mt-0.5 font-semibold text-slate-900">
-                        {activeReceipt.donorName} ({activeReceipt.donorIdOrCompanyNumber})
+                        {activeReceipt.donorName} (<span dir="ltr">{activeReceipt.donorIdOrCompanyNumber}</span>)
                       </dd>
                     </div>
                     <div className="rounded-xl bg-slate-50 p-3">
-                      <dt className="text-slate-500">Contribution Amount</dt>
-                      <dd className="mt-0.5 text-base font-bold text-slate-950 tabular-nums">
+                      <dt className="text-slate-500">{t.compContributionAmountLabel}</dt>
+                      <dd className="mt-0.5 text-base font-bold text-slate-950 tabular-nums" dir="ltr">
                         {formatMoneyFromUSD(activeReceipt.amountUSD, currency)} (${activeReceipt.amountUSD} USD)
                       </dd>
                     </div>
                     <div className="rounded-xl bg-slate-50 p-3">
-                      <dt className="text-slate-500">ITA Allocation / Substantiation Ref</dt>
-                      <dd className="mt-0.5 font-mono text-[11px] font-semibold text-indigo-800">
+                      <dt className="text-slate-500">{t.compItaRefLabel}</dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-semibold text-indigo-800" dir="ltr">
                         {activeReceipt.taxAuthorityAllocationPlaceholder}
                       </dd>
                     </div>

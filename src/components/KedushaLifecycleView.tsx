@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   CalendarClock,
@@ -55,6 +55,19 @@ export function KedushaLifecycleView({
   const [qrTarget, setQrTarget] = useState<LifecycleArtifact | null>(null);
   const [showAddArtifact, setShowAddArtifact] = useState(false);
   const [showGemachForm, setShowGemachForm] = useState(false);
+
+  useEffect(() => {
+    if (!qrTarget && !showAddArtifact && !showGemachForm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQrTarget(null);
+        setShowAddArtifact(false);
+        setShowGemachForm(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [qrTarget, showAddArtifact, showGemachForm]);
 
   const [newLabel, setNewLabel] = useState('');
   const [newKind, setNewKind] = useState<LifecycleArtifactKind>('mezuzah');
@@ -500,17 +513,21 @@ export function KedushaLifecycleView({
 
                 <svg viewBox="0 0 110 110" className="h-24 w-24 shrink-0 rounded-lg border border-slate-200 p-1">
                   {renderQrPatternCells(`${qrTarget.id}:${qrTarget.linkedRegistryId || ''}`).map(
-                    (filled, idx) => (
-                      <rect
-                        key={idx}
-                        x={(idx % 11) * 10}
-                        y={Math.floor(idx / 11) * 10}
-                        width="9"
-                        height="9"
-                        rx="1.5"
-                        fill={filled ? '#0f172a' : 'transparent'}
-                      />
-                    )
+                    (filled, idx) => {
+                      const row = Math.floor(idx / 11);
+                      const col = idx % 11;
+                      return (
+                        <rect
+                          key={`qr-${qrTarget.id}-${row}-${col}`}
+                          x={col * 10}
+                          y={row * 10}
+                          width="9"
+                          height="9"
+                          rx="1.5"
+                          fill={filled ? '#0f172a' : 'transparent'}
+                        />
+                      );
+                    }
                   )}
                 </svg>
               </div>

@@ -26,6 +26,7 @@ export function syncOrdersToLedger(params: {
   items: MarketItem[];
   torahCampaigns: TorahCampaign[];
   platformFeePercent: number;
+  excludeNonProfitTorahFund?: boolean;
 }): BusinessTransaction[] {
   const dealTxs: BusinessTransaction[] = params.deals
     .filter((d) => d.status !== 'refunded')
@@ -53,24 +54,26 @@ export function syncOrdersToLedger(params: {
       };
     });
 
-  const torahTxs: BusinessTransaction[] = params.torahCampaigns.flatMap((c) =>
-    c.donorWall
-      .filter((d) => d.confirmationStatus === 'confirmed')
-      .map((donor) => ({
-        id: `sync-torah-${donor.id}`,
-        role: 'store' as BusinessRole,
-        kind: 'sale' as const,
-        title: `${c.title} · ${donor.certificateId}`,
-        department: 'torah_fund' as const,
-        channel: 'storefront' as const,
-        grossUSD: donor.totalUSD,
-        directCostUSD: Math.round(donor.totalUSD * 0.45),
-        feeOrDiscountUSD: 0,
-        netProfitUSD: Math.round(donor.totalUSD * 0.55),
-        dateISO: donor.createdAt.slice(0, 10),
-        notes: 'Confirmed Sefer Torah sponsorship net margin',
-      }))
-  );
+  const torahTxs: BusinessTransaction[] = params.excludeNonProfitTorahFund
+    ? []
+    : params.torahCampaigns.flatMap((c) =>
+        c.donorWall
+          .filter((d) => d.confirmationStatus === 'confirmed')
+          .map((donor) => ({
+            id: `sync-torah-${donor.id}`,
+            role: 'store' as BusinessRole,
+            kind: 'sale' as const,
+            title: `${c.title} · ${donor.certificateId}`,
+            department: 'torah_fund' as const,
+            channel: 'storefront' as const,
+            grossUSD: donor.totalUSD,
+            directCostUSD: Math.round(donor.totalUSD * 0.45),
+            feeOrDiscountUSD: 0,
+            netProfitUSD: Math.round(donor.totalUSD * 0.55),
+            dateISO: donor.createdAt.slice(0, 10),
+            notes: 'Confirmed Sefer Torah sponsorship net margin',
+          }))
+      );
 
   return [...dealTxs, ...torahTxs];
 }
@@ -82,6 +85,7 @@ export function computeRolePnlSummary(params: {
   items: MarketItem[];
   torahCampaigns: TorahCampaign[];
   platformFeePercent: number;
+  excludeNonProfitTorahFund?: boolean;
 }): RolePnlSummary {
   const liveSynced =
     params.role === 'store'
@@ -90,11 +94,16 @@ export function computeRolePnlSummary(params: {
           items: params.items,
           torahCampaigns: params.torahCampaigns,
           platformFeePercent: params.platformFeePercent,
+          excludeNonProfitTorahFund: params.excludeNonProfitTorahFund,
         })
       : [];
 
   const roleTxs = [
-    ...params.manualTransactions.filter((t) => t.role === params.role),
+    ...params.manualTransactions.filter(
+      (t) =>
+        t.role === params.role &&
+        (!params.excludeNonProfitTorahFund || t.department !== 'torah_fund')
+    ),
     ...liveSynced,
   ].sort((a, b) => b.dateISO.localeCompare(a.dateISO));
 
@@ -154,15 +163,29 @@ export function computeCombinedNetProfitAllRoles(params: {
 }): {
   totalNetProfitUSD: number;
   byRole: Record<BusinessRole, number>;
+  nonProfitTorahFundUSD: number;
 } {
   const roles: BusinessRole[] = ['sofer', 'store', 'reseller'];
   const byRole: Record<BusinessRole, number> = { sofer: 0, store: 0, reseller: 0 };
   for (const r of roles) {
-    byRole[r] = computeRolePnlSummary({ ...params, role: r }).realizedNetProfitUSD;
+    byRole[r] = computeRolePnlSummary({
+      ...params,
+      role: r,
+      excludeNonProfitTorahFund: true,
+    }).realizedNetProfitUSD;
   }
+  const nonProfitTorahFundUSD = params.torahCampaigns.reduce(
+    (sum, camp) =>
+      sum +
+      camp.donorWall
+        .filter((d) => d.confirmationStatus === 'confirmed')
+        .reduce((acc, d) => acc + d.totalUSD, 0),
+    0
+  );
   return {
     totalNetProfitUSD: Math.max(0, byRole.sofer + byRole.store + byRole.reseller),
     byRole,
+    nonProfitTorahFundUSD,
   };
 }
 

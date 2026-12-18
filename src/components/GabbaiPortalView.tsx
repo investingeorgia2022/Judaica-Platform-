@@ -21,6 +21,7 @@ import type {
   SynagoguePlaque,
 } from '../types';
 import { getLifecycleStatus } from '../services/lifecycleService';
+import { doesDealRequireMultiSig } from '../services/escrowService';
 import { formatMoneyFromUSD } from '../utils/currency';
 
 interface GabbaiPortalViewProps {
@@ -72,11 +73,7 @@ export function GabbaiPortalView({
   const [plaqueDate, setPlaqueDate] = useState('');
   const [plaqueDonor, setPlaqueDonor] = useState('');
 
-  const multiSigDeals = deals.filter(
-    (d) =>
-      d.gabbaiMultiSig?.required ||
-      (d.amountUSD >= 1000 && d.status !== 'completed' && d.status !== 'refunded')
-  );
+  const multiSigDeals = deals.filter(doesDealRequireMultiSig);
 
   const totalInsuredUSD = gabbaiAssets.reduce((sum, a) => sum + a.insuredValueUSD, 0);
 
@@ -146,7 +143,7 @@ export function GabbaiPortalView({
   };
 
   return (
-    <section className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <section className="space-y-6">
       {/* Header */}
       <div className="no-print flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -163,7 +160,7 @@ export function GabbaiPortalView({
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs">
-            <span className="text-slate-500">Insured Sanctuary Assets: </span>
+            <span className="text-slate-500">{t.gabInsuredAssetsLabel} </span>
             <strong className="text-slate-950 tabular-nums">
               {formatMoneyFromUSD(totalInsuredUSD, currency)}
             </strong>
@@ -196,7 +193,7 @@ export function GabbaiPortalView({
             onClick={() => onNavigateTab('escrow')}
             className="no-print inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline"
           >
-            <span>Open Full Escrow Vault</span>
+            <span>{t.gabOpenEscrowVault}</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -205,7 +202,7 @@ export function GabbaiPortalView({
         <div className="no-print mt-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:grid-cols-2">
           <div>
             <label className="mb-1 block font-semibold text-slate-700">
-              Active Synagogue Gabbai Signer
+              {t.gabActiveGabbaiLabel}
             </label>
             <input
               type="text"
@@ -216,7 +213,7 @@ export function GabbaiPortalView({
           </div>
           <div>
             <label className="mb-1 block font-semibold text-slate-700">
-              Active Synagogue Treasurer Signer
+              {t.gabActiveTreasurerLabel}
             </label>
             <input
               type="text"
@@ -230,7 +227,7 @@ export function GabbaiPortalView({
         <div className="mt-4 space-y-3">
           {multiSigDeals.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-200 p-4 text-xs text-slate-500">
-              No high-value communal escrow deals awaiting co-signature right now.
+              {t.gabNoMultiSigPending}
             </p>
           ) : (
             multiSigDeals.map((deal) => {
@@ -246,7 +243,7 @@ export function GabbaiPortalView({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-slate-950 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400">
+                      <span className="rounded-md bg-slate-950 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400" dir="ltr">
                         {deal.id}
                       </span>
                       <span className="text-sm font-bold text-slate-950 tabular-nums">
@@ -262,7 +259,7 @@ export function GabbaiPortalView({
                         {bothApproved ? (
                           <>
                             <ShieldCheck className="h-3.5 w-3.5" />
-                            <span>2/2 Signatures Cleared</span>
+                            <span>{t.gabMultiSigCleared}</span>
                           </>
                         ) : (
                           <>
@@ -403,7 +400,7 @@ export function GabbaiPortalView({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-indigo-700">
+                        <span className="font-mono text-[11px] font-bold text-indigo-700" dir="ltr">
                           {asset.id}
                         </span>
                         <span className="font-bold text-slate-950">{asset.title}</span>
@@ -423,6 +420,7 @@ export function GabbaiPortalView({
                         type="button"
                         onClick={() => onNavigateTab('registry')}
                         className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 ring-1 ring-slate-200 hover:bg-indigo-50"
+                        dir="ltr"
                       >
                         Registry: {asset.linkedRegistryId}
                       </button>

@@ -353,10 +353,10 @@ export function ManuscriptCheckModal({
                       strokeWidth="1.2"
                       strokeDasharray="3 3"
                     />
-                    {Array.from({ length: 22 }).map((_, idx) => {
-                      const y = 27 + idx * 11.4;
+                    {Array.from({ length: 22 }, (_, rowNum) => rowNum).map((rowNum) => {
+                      const y = 27 + rowNum * 11.4;
                       return (
-                        <g key={idx}>
+                        <g key={`klaf-row-${rowNum}`}>
                           <line
                             x1="34"
                             y1={y}
@@ -374,11 +374,11 @@ export function ManuscriptCheckModal({
                             fontFamily="Heebo, serif"
                             opacity="0.88"
                           >
-                            {idx === 0
+                            {rowNum === 0
                               ? 'שמע ישראל ה׳ אלקינו ה׳ אחד ברוך שם כבוד מלכותו לעולם ועד'
-                              : idx % 3 === 0
+                              : rowNum % 3 === 0
                                 ? 'ואהבת את ה׳ אלקיך בכל לבבך ובכל נפשך ובכל מאדך'
-                                : idx % 2 === 0
+                                : rowNum % 2 === 0
                                   ? 'והיו הדברים האלה אשר אנכי מצוך היום על לבבך ושננתם לבניך'
                                   : 'וקשרתם לאות על ידך והיו לטטפת בין עיניך וכתבתם על מזזות'}
                           </text>
@@ -391,10 +391,10 @@ export function ManuscriptCheckModal({
                 {/* Line Segmentation Overlay */}
                 {showLineOverlay && (
                   <div className="pointer-events-none absolute inset-0">
-                    {Array.from({ length: 22 }).map((_, idx) => (
+                    {Array.from({ length: 22 }, (_, rowNum) => rowNum).map((rowNum) => (
                       <div
-                        key={idx}
-                        style={{ top: `${7 + idx * 4.05}%` }}
+                        key={`seg-row-${rowNum}`}
+                        style={{ top: `${7 + rowNum * 4.05}%` }}
                         className="absolute inset-x-4 border-t border-indigo-400/35"
                       />
                     ))}

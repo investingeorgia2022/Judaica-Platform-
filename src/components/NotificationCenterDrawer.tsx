@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -25,6 +26,15 @@ export function NotificationCenterDrawer({
   onClose,
   onSelectTab,
 }: NotificationCenterDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const getBadgeStyle = (sev: AppNotification['severity']) => {
@@ -113,7 +123,7 @@ export function NotificationCenterDrawer({
                         {ntf.sourceModule}
                       </span>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-slate-500" />
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-500 rtl:rotate-180" />
                   </div>
                   <div className="text-xs font-bold text-slate-950">{ntf.title}</div>
                   <p className="text-[11px] text-slate-700">{ntf.detail}</p>

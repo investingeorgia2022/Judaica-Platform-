@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type {
   ActiveTab,
   BusinessRole,
@@ -43,17 +43,21 @@ import type {
 import { TRANSLATIONS } from './i18n/translations';
 import { fetchLiveRates } from './utils/currency';
 import { buildCartLineItem } from './services/judaicaService';
+import { SEED_SPECIALISTS } from './data/seedData';
 import {
   advanceCustomProofStatus,
+  assignInspectorToDeal,
   createEscrowDealFromCart,
   createEscrowDealFromItem,
   transitionEscrowDealStatus,
 } from './services/escrowService';
+import { canAssignInspector } from './services/trustService';
 import { computeCombinedNetProfitAllRoles } from './services/businessAnalyticsService';
 import { computeMaaserBalance, createMaaserTransferRecord } from './services/maaserService';
 import {
   advanceTorahCampaignStage,
   confirmTorahDonorAllocation,
+  nextTorahCertificateId,
 } from './services/torahCampaignService';
 import { createEscrowBookingForCeremony } from './services/torahEventService';
 import { getActiveFieldsForRole } from './services/schemaBuilderService';
@@ -67,37 +71,102 @@ import {
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { NotificationCenterDrawer } from './components/NotificationCenterDrawer';
 import { MarketplaceView } from './components/MarketplaceView';
-import { JudaicaBoutiqueView } from './components/JudaicaBoutiqueView';
-import { HolidayCalendarView } from './components/HolidayCalendarView';
-import { SeferTorahCampaignView } from './components/SeferTorahCampaignView';
-import { BusinessManagementView } from './components/BusinessManagementView';
-import { MaaserView } from './components/MaaserView';
-import { CharityAppealsView } from './components/CharityAppealsView';
-import { TorahEventsView } from './components/TorahEventsView';
-import { EscrowView } from './components/EscrowView';
-import { RegistryView } from './components/RegistryView';
-import { DashboardView } from './components/DashboardView';
-import { StoreDashboardView } from './components/StoreDashboardView';
-import { MarketingBotView } from './components/MarketingBotView';
-import { KedushaLifecycleView } from './components/KedushaLifecycleView';
-import { TorahCommissionView } from './components/TorahCommissionView';
-import { TrustCenterView } from './components/TrustCenterView';
-import { ComplianceCenterView } from './components/ComplianceCenterView';
-import { AuctionsView } from './components/AuctionsView';
-import { GabbaiPortalView } from './components/GabbaiPortalView';
-import { SpecialistsView } from './components/SpecialistsView';
-import { HeirloomVaultView } from './components/HeirloomVaultView';
-import { JudaicaCartDrawer } from './components/JudaicaCartDrawer';
-import { PublicStorefrontModal } from './components/PublicStorefrontModal';
-import { DemoInfoModal } from './components/DemoInfoModal';
-import { CertificateOcrModal } from './components/CertificateOcrModal';
-import { ManuscriptCheckModal } from './components/ManuscriptCheckModal';
-import { InspectionViewerModal } from './components/InspectionViewerModal';
-import { DisputeProtocolModal } from './components/DisputeProtocolModal';
-import { SchemaBuilderModal } from './components/SchemaBuilderModal';
 import { ToastStack } from './components/Toast';
+
+const NotificationCenterDrawer = lazy(() =>
+  import('./components/NotificationCenterDrawer').then((m) => ({
+    default: m.NotificationCenterDrawer,
+  }))
+);
+const JudaicaBoutiqueView = lazy(() =>
+  import('./components/JudaicaBoutiqueView').then((m) => ({ default: m.JudaicaBoutiqueView }))
+);
+const HolidayCalendarView = lazy(() =>
+  import('./components/HolidayCalendarView').then((m) => ({ default: m.HolidayCalendarView }))
+);
+const SeferTorahCampaignView = lazy(() =>
+  import('./components/SeferTorahCampaignView').then((m) => ({
+    default: m.SeferTorahCampaignView,
+  }))
+);
+const BusinessManagementView = lazy(() =>
+  import('./components/BusinessManagementView').then((m) => ({
+    default: m.BusinessManagementView,
+  }))
+);
+const MaaserView = lazy(() =>
+  import('./components/MaaserView').then((m) => ({ default: m.MaaserView }))
+);
+const CharityAppealsView = lazy(() =>
+  import('./components/CharityAppealsView').then((m) => ({ default: m.CharityAppealsView }))
+);
+const TorahEventsView = lazy(() =>
+  import('./components/TorahEventsView').then((m) => ({ default: m.TorahEventsView }))
+);
+const EscrowView = lazy(() =>
+  import('./components/EscrowView').then((m) => ({ default: m.EscrowView }))
+);
+const RegistryView = lazy(() =>
+  import('./components/RegistryView').then((m) => ({ default: m.RegistryView }))
+);
+const DashboardView = lazy(() =>
+  import('./components/DashboardView').then((m) => ({ default: m.DashboardView }))
+);
+const StoreDashboardView = lazy(() =>
+  import('./components/StoreDashboardView').then((m) => ({ default: m.StoreDashboardView }))
+);
+const MarketingBotView = lazy(() =>
+  import('./components/MarketingBotView').then((m) => ({ default: m.MarketingBotView }))
+);
+const KedushaLifecycleView = lazy(() =>
+  import('./components/KedushaLifecycleView').then((m) => ({ default: m.KedushaLifecycleView }))
+);
+const TorahCommissionView = lazy(() =>
+  import('./components/TorahCommissionView').then((m) => ({ default: m.TorahCommissionView }))
+);
+const TrustCenterView = lazy(() =>
+  import('./components/TrustCenterView').then((m) => ({ default: m.TrustCenterView }))
+);
+const ComplianceCenterView = lazy(() =>
+  import('./components/ComplianceCenterView').then((m) => ({ default: m.ComplianceCenterView }))
+);
+const AuctionsView = lazy(() =>
+  import('./components/AuctionsView').then((m) => ({ default: m.AuctionsView }))
+);
+const GabbaiPortalView = lazy(() =>
+  import('./components/GabbaiPortalView').then((m) => ({ default: m.GabbaiPortalView }))
+);
+const SpecialistsView = lazy(() =>
+  import('./components/SpecialistsView').then((m) => ({ default: m.SpecialistsView }))
+);
+const HeirloomVaultView = lazy(() =>
+  import('./components/HeirloomVaultView').then((m) => ({ default: m.HeirloomVaultView }))
+);
+const JudaicaCartDrawer = lazy(() =>
+  import('./components/JudaicaCartDrawer').then((m) => ({ default: m.JudaicaCartDrawer }))
+);
+const PublicStorefrontModal = lazy(() =>
+  import('./components/PublicStorefrontModal').then((m) => ({ default: m.PublicStorefrontModal }))
+);
+const DemoInfoModal = lazy(() =>
+  import('./components/DemoInfoModal').then((m) => ({ default: m.DemoInfoModal }))
+);
+const CertificateOcrModal = lazy(() =>
+  import('./components/CertificateOcrModal').then((m) => ({ default: m.CertificateOcrModal }))
+);
+const ManuscriptCheckModal = lazy(() =>
+  import('./components/ManuscriptCheckModal').then((m) => ({ default: m.ManuscriptCheckModal }))
+);
+const InspectionViewerModal = lazy(() =>
+  import('./components/InspectionViewerModal').then((m) => ({ default: m.InspectionViewerModal }))
+);
+const DisputeProtocolModal = lazy(() =>
+  import('./components/DisputeProtocolModal').then((m) => ({ default: m.DisputeProtocolModal }))
+);
+const SchemaBuilderModal = lazy(() =>
+  import('./components/SchemaBuilderModal').then((m) => ({ default: m.SchemaBuilderModal }))
+);
 
 export default function App() {
   const [state, setState] = useState<PersistedAppState>(() => loadAppState());
@@ -199,8 +268,19 @@ export default function App() {
     customSpec?: JudaicaCustomSpec,
     insuranceQuote?: InsuranceQuote
   ) {
+    const liveItem = state.items.find((i) => i.id === item.id) ?? item;
+    if (
+      liveItem.stockQty <= 0 ||
+      liveItem.status === 'reserved' ||
+      liveItem.status === 'sold' ||
+      liveItem.status === 'draft'
+    ) {
+      notify(`${liveItem.title}: ${t.inventoryStatuses[liveItem.status] || 'Out of stock'}`, 'warning');
+      return;
+    }
+
     const deal = createEscrowDealFromItem({
-      item,
+      item: liveItem,
       buyerName,
       currency: state.currency,
       discountUSD,
@@ -208,10 +288,10 @@ export default function App() {
       insuranceQuote,
       customBundleItem: customSpec
         ? {
-            itemId: item.id,
-            title: item.title,
+            itemId: liveItem.id,
+            title: liveItem.title,
             qty: 1,
-            unitPriceUSD: item.priceUSD,
+            unitPriceUSD: liveItem.priceUSD,
             customSpec,
           }
         : undefined,
@@ -220,15 +300,20 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       deals: [deal, ...prev.deals],
-      items: prev.items.map((i) =>
-        i.id === item.id && i.stockQty > 0
-          ? {
-              ...i,
-              stockQty: i.stockQty - 1,
-              status: i.stockQty - 1 === 0 ? 'reserved' : i.status,
-            }
-          : i
-      ),
+      items: prev.items.map((i) => {
+        if (i.id !== liveItem.id || i.stockQty <= 0) return i;
+        const nextStock = i.stockQty - 1;
+        return {
+          ...i,
+          stockQty: nextStock,
+          status:
+            nextStock === 0
+              ? 'reserved'
+              : nextStock <= 2 && i.status === 'available'
+                ? 'lowStock'
+                : i.status,
+        };
+      }),
       coupons: couponCode
         ? prev.coupons.map((c) =>
             c.code.toUpperCase() === couponCode.toUpperCase()
@@ -243,10 +328,31 @@ export default function App() {
   }
 
   function handleAddToBag(item: MarketItem, customSpec?: JudaicaCustomSpec) {
-    const newLine = buildCartLineItem(item, 1, customSpec);
+    const liveItem = state.items.find((i) => i.id === item.id) ?? item;
+    const inCartForItem = state.cart
+      .filter((c) => c.itemId === liveItem.id)
+      .reduce((acc, c) => acc + c.quantity, 0);
+
+    if (
+      liveItem.stockQty <= 0 ||
+      liveItem.status === 'reserved' ||
+      liveItem.status === 'sold' ||
+      liveItem.status === 'draft' ||
+      inCartForItem + 1 > liveItem.stockQty
+    ) {
+      notify(
+        `${liveItem.title}: ${
+          liveItem.stockQty <= 0 ? 'Out of stock' : `Only ${liveItem.stockQty} available in stock`
+        }`,
+        'warning'
+      );
+      return;
+    }
+
+    const newLine = buildCartLineItem(liveItem, 1, customSpec);
     setState((prev) => {
       if (!customSpec) {
-        const existing = prev.cart.find((c) => c.itemId === item.id && !c.customSpec);
+        const existing = prev.cart.find((c) => c.itemId === liveItem.id && !c.customSpec);
         if (existing) {
           return {
             ...prev,
@@ -267,10 +373,32 @@ export default function App() {
         cart: [...prev.cart, newLine],
       };
     });
-    notify(`${t.toastAddedToBag}: ${item.title}`, 'success');
+    notify(`${t.toastAddedToBag}: ${liveItem.title}`, 'success');
   }
 
   function handleUpdateCartQty(cartLineId: string, delta: number) {
+    if (delta > 0) {
+      const targetLine = state.cart.find((l) => l.cartLineId === cartLineId);
+      if (targetLine) {
+        const liveItem = state.items.find((i) => i.id === targetLine.itemId);
+        const totalInCart = state.cart
+          .filter((l) => l.itemId === targetLine.itemId)
+          .reduce((acc, l) => acc + l.quantity, 0);
+        if (
+          !liveItem ||
+          liveItem.status === 'reserved' ||
+          liveItem.status === 'sold' ||
+          totalInCart + delta > liveItem.stockQty
+        ) {
+          notify(
+            `Cannot exceed available stock (${liveItem?.stockQty ?? 0}) for ${targetLine.title}.`,
+            'warning'
+          );
+          return;
+        }
+      }
+    }
+
     setState((prev) => ({
       ...prev,
       cart: prev.cart
@@ -303,6 +431,34 @@ export default function App() {
     insuranceQuote?: InsuranceQuote;
   }) {
     if (state.cart.length === 0) return;
+
+    const requestedQtyByItem = new Map<string, number>();
+    for (const line of state.cart) {
+      requestedQtyByItem.set(
+        line.itemId,
+        (requestedQtyByItem.get(line.itemId) || 0) + line.quantity
+      );
+    }
+
+    for (const [itemId, reqQty] of requestedQtyByItem.entries()) {
+      const liveItem = state.items.find((i) => i.id === itemId);
+      if (
+        !liveItem ||
+        liveItem.status === 'reserved' ||
+        liveItem.status === 'sold' ||
+        liveItem.status === 'draft' ||
+        liveItem.stockQty < reqQty
+      ) {
+        notify(
+          `Insufficient stock for ${liveItem?.title || itemId} (requested ${reqQty}, available ${
+            liveItem?.stockQty ?? 0
+          }).`,
+          'error'
+        );
+        return;
+      }
+    }
+
     const subtotalUSD = state.cart.reduce((a, b) => a + b.lineTotalUSD, 0);
     const deal = createEscrowDealFromCart({
       cartItems: state.cart,
@@ -318,6 +474,21 @@ export default function App() {
       ...prev,
       deals: [deal, ...prev.deals],
       cart: [],
+      items: prev.items.map((item) => {
+        const orderedQty = requestedQtyByItem.get(item.id) || 0;
+        if (orderedQty <= 0) return item;
+        const nextStock = Math.max(0, item.stockQty - orderedQty);
+        return {
+          ...item,
+          stockQty: nextStock,
+          status:
+            nextStock === 0
+              ? 'reserved'
+              : nextStock <= 2 && item.status === 'available'
+                ? 'lowStock'
+                : item.status,
+        };
+      }),
       coupons: params.couponCode
         ? prev.coupons.map((c) =>
             c.code.toUpperCase() === params.couponCode!.toUpperCase()
@@ -546,6 +717,20 @@ export default function App() {
     }));
 
     if (paidViaMaaser) {
+      if (maaserSummary.remainingOwedUSD <= 0) {
+        notify(
+          'Maaser remaining owed is $0 — dedication recorded without debiting Maaser ledger.',
+          'warning'
+        );
+        return;
+      }
+      const maaserDebitUSD = Math.min(donorEntry.totalUSD, maaserSummary.remainingOwedUSD);
+      if (donorEntry.totalUSD > maaserSummary.remainingOwedUSD) {
+        notify(
+          `Maaser ledger debited $${maaserDebitUSD.toFixed(0)} USD (remaining owed); excess recorded as voluntary Tzedakah.`,
+          'warning'
+        );
+      }
       const matchedRecipient: MaaserRecipient = state.maaserRecipients.find(
         (r) => r.linkedCampaignId === campaignId
       ) || {
@@ -562,7 +747,7 @@ export default function App() {
       };
       const maaserTx = await createMaaserTransferRecord({
         recipient: matchedRecipient,
-        amountUSD: donorEntry.totalUSD,
+        amountUSD: maaserDebitUSD,
         method: 'internal_vault',
         anonymous: donorEntry.dedicationKind === 'anonymous',
         blessingNote: `${donorEntry.certificateId} — ${donorEntry.honoreeName}`,
@@ -634,11 +819,11 @@ export default function App() {
       if (transfer.linkedCampaignId) {
         nextTorah = prev.torahCampaigns.map((c) => {
           if (c.id !== transfer.linkedCampaignId) return c;
-          const seq = 1001 + c.donorWall.length;
+          const certificateId = nextTorahCertificateId(c.donorWall);
           const newEntry: TorahDonorEntry = {
             id: `td-msr-${Date.now()}`,
             campaignId: c.id,
-            certificateId: `TORAH-KV-${seq}`,
+            certificateId,
             certificateHash: transfer.receiptDigest,
             donorName: transfer.anonymous ? 'Anonymous Donor' : 'Maaser Allocation Member',
             honoreeName: transfer.blessingNote || 'Allocated from Maaser Kesafim Ledger',
@@ -713,6 +898,20 @@ export default function App() {
     }));
 
     if (paidViaMaaser) {
+      if (maaserSummary.remainingOwedUSD <= 0) {
+        notify(
+          'Maaser remaining owed is $0 — appeal donation recorded without debiting Maaser ledger.',
+          'warning'
+        );
+        return;
+      }
+      const maaserDebitUSD = Math.min(donation.amountUSD, maaserSummary.remainingOwedUSD);
+      if (donation.amountUSD > maaserSummary.remainingOwedUSD) {
+        notify(
+          `Maaser ledger debited $${maaserDebitUSD.toFixed(0)} USD (remaining owed); excess recorded as voluntary Tzedakah.`,
+          'warning'
+        );
+      }
       const matchedRecipient: MaaserRecipient = state.maaserRecipients.find(
         (r) => r.linkedAppealId === appealId
       ) || {
@@ -732,7 +931,7 @@ export default function App() {
       };
       const maaserTx = await createMaaserTransferRecord({
         recipient: matchedRecipient,
-        amountUSD: donation.amountUSD,
+        amountUSD: maaserDebitUSD,
         method: 'internal_vault',
         anonymous: donation.anonymous,
         blessingNote: donation.blessingNote,
@@ -866,6 +1065,29 @@ export default function App() {
       blessingNote: sourceLabel,
     });
     handleCommitMaaserTransfer(maaserTx);
+  }
+
+  function handleAssignDealInspector(
+    dealId: string,
+    inspectorId: string,
+    inspectorLabel: string
+  ) {
+    const targetDeal = state.deals.find((d) => d.id === dealId);
+    if (!targetDeal) return;
+    const coi = canAssignInspector(targetDeal.storeId, inspectorId);
+    if (!coi.allowed) {
+      notify(coi.reason ?? 'Conflict-of-interest lock prevented inspector assignment.', 'error');
+      return;
+    }
+    setState((prev) => ({
+      ...prev,
+      deals: prev.deals.map((d) =>
+        d.id === dealId
+          ? assignInspectorToDeal(d, inspectorId, inspectorLabel, prev.storeProfile.name)
+          : d
+      ),
+    }));
+    notify(t.toastSaved, 'success');
   }
 
   function handleSignGabbaiMultiSig(
@@ -1009,6 +1231,13 @@ export default function App() {
       </div>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <Suspense
+          fallback={
+            <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-sm font-medium text-slate-500">
+              {t.loadingModule}
+            </div>
+          }
+        >
         {activeTab === 'marketplace' && (
           <MarketplaceView
             t={t}
@@ -1184,6 +1413,7 @@ export default function App() {
             deals={state.deals}
             disputes={state.disputes}
             stolenAlerts={state.stolenAlerts}
+            specialists={state.specialists || SEED_SPECIALISTS}
             onApproveProof={handleApproveProof}
             onMarkShipped={handleMarkShipped}
             onConfirmDelivery={handleConfirmDelivery}
@@ -1191,6 +1421,7 @@ export default function App() {
             onOpenDispute={handleOpenDispute}
             onOpenDisputeProtocol={(deal) => setDisputeTargetDealId(deal.id)}
             onResolveDispute={handleResolveDispute}
+            onAssignInspector={handleAssignDealInspector}
             onOpenManuscriptModal={() => {
               setManuscriptTargetItem(null);
               setManuscriptModalOpen(true);
@@ -1254,6 +1485,7 @@ export default function App() {
             torahCampaigns={state.torahCampaigns}
             storeSchema={state.customSchemasByRole.store}
             stolenAlerts={state.stolenAlerts}
+            specialists={state.specialists || SEED_SPECIALISTS}
             ocrPrefillDraft={ocrPrefillDraft}
             onClearOcrPrefill={() => setOcrPrefillDraft(null)}
             onUpdateStoreProfile={(patch: Partial<StoreProfile>) => {
@@ -1273,6 +1505,7 @@ export default function App() {
             }
             onAdvanceProof={handleAdvanceProof}
             onMarkShipped={handleMarkShipped}
+            onAssignInspector={handleAssignDealInspector}
             onOpenDispute={handleOpenDispute}
             onOpenDisputeProtocol={(deal) => setDisputeTargetDealId(deal.id)}
             onAddCoupon={(coupon: StoreCoupon) =>
@@ -1685,183 +1918,204 @@ export default function App() {
             onNotify={notify}
           />
         )}
+        </Suspense>
       </main>
 
       <BottomNav t={t} activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      <JudaicaCartDrawer
-        open={cartOpen}
-        onClose={() => setCartOpen(false)}
-        t={t}
-        currency={state.currency}
-        defaultRegion={state.storeProfile.defaultShippingRegion}
-        cart={state.cart}
-        items={state.items}
-        mediaAssets={state.mediaAssets}
-        coupons={state.coupons}
-        onUpdateQty={handleUpdateCartQty}
-        onRemoveLine={handleRemoveCartLine}
-        onCheckoutEscrow={handleCheckoutCartEscrow}
-      />
+      <Suspense fallback={null}>
+        {cartOpen && (
+          <JudaicaCartDrawer
+            open={cartOpen}
+            onClose={() => setCartOpen(false)}
+            t={t}
+            currency={state.currency}
+            defaultRegion={state.storeProfile.defaultShippingRegion}
+            cart={state.cart}
+            items={state.items}
+            mediaAssets={state.mediaAssets}
+            coupons={state.coupons}
+            onUpdateQty={handleUpdateCartQty}
+            onRemoveLine={handleRemoveCartLine}
+            onCheckoutEscrow={handleCheckoutCartEscrow}
+          />
+        )}
 
-      <PublicStorefrontModal
-        open={storefrontOpen}
-        onClose={() => setStorefrontOpen(false)}
-        t={t}
-        currency={state.currency}
-        store={state.storeProfile}
-        items={state.items}
-        mediaAssets={state.mediaAssets}
-        onInspectItem={(item) => {
-          setActiveTab(item.department === 'stam' ? 'marketplace' : 'judaica');
-        }}
-      />
+        {storefrontOpen && (
+          <PublicStorefrontModal
+            open={storefrontOpen}
+            onClose={() => setStorefrontOpen(false)}
+            t={t}
+            currency={state.currency}
+            store={state.storeProfile}
+            items={state.items}
+            mediaAssets={state.mediaAssets}
+            onInspectItem={(item) => {
+              setActiveTab(item.department === 'stam' ? 'marketplace' : 'judaica');
+            }}
+          />
+        )}
 
-      <DemoInfoModal
-        open={demoModalOpen}
-        onClose={() => setDemoModalOpen(false)}
-        t={t}
-        currency={state.currency}
-        onResetDemo={() => void handleResetDemo()}
-      />
+        {demoModalOpen && (
+          <DemoInfoModal
+            open={demoModalOpen}
+            onClose={() => setDemoModalOpen(false)}
+            t={t}
+            currency={state.currency}
+            onResetDemo={() => void handleResetDemo()}
+          />
+        )}
 
-      <CertificateOcrModal
-        t={t}
-        isOpen={ocrModalOpen}
-        onClose={() => setOcrModalOpen(false)}
-        storeId={state.storeProfile.id}
-        items={state.items}
-        mediaAssets={state.mediaAssets}
-        onAddAssets={(newAssets) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: [...prev.mediaAssets, ...newAssets],
-          }))
-        }
-        onUpdateAsset={(assetId, patch) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: prev.mediaAssets.map((a) =>
-              a.id === assetId ? { ...a, ...patch } : a
-            ),
-          }))
-        }
-        onRemoveAsset={(assetId) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
-          }))
-        }
-        onSaveReport={handleSaveOcrReport}
-        onAttachToRegistry={handleAttachOcrToRegistry}
-        onPrefillListing={(report) => {
-          setOcrPrefillDraft(report);
-          setActiveTab('store');
-        }}
-        onNotify={notify}
-      />
+        {ocrModalOpen && (
+          <CertificateOcrModal
+            t={t}
+            isOpen={ocrModalOpen}
+            onClose={() => setOcrModalOpen(false)}
+            storeId={state.storeProfile.id}
+            items={state.items}
+            mediaAssets={state.mediaAssets}
+            onAddAssets={(newAssets) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: [...prev.mediaAssets, ...newAssets],
+              }))
+            }
+            onUpdateAsset={(assetId, patch) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.map((a) =>
+                  a.id === assetId ? { ...a, ...patch } : a
+                ),
+              }))
+            }
+            onRemoveAsset={(assetId) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
+              }))
+            }
+            onSaveReport={handleSaveOcrReport}
+            onAttachToRegistry={handleAttachOcrToRegistry}
+            onPrefillListing={(report) => {
+              setOcrPrefillDraft(report);
+              setActiveTab('store');
+            }}
+            onNotify={notify}
+          />
+        )}
 
-      <InspectionViewerModal
-        t={t}
-        item={inspectionItem}
-        mediaAssets={state.mediaAssets}
-        onClose={() => setInspectionItem(null)}
-      />
+        {inspectionItem && (
+          <InspectionViewerModal
+            t={t}
+            item={inspectionItem}
+            mediaAssets={state.mediaAssets}
+            onClose={() => setInspectionItem(null)}
+          />
+        )}
 
-      <DisputeProtocolModal
-        t={t}
-        currency={state.currency}
-        deal={disputeDeal}
-        existingDispute={activeDisputeForDeal}
-        ocrReports={state.ocrReports}
-        manuscriptChecks={state.manuscriptChecks}
-        mediaAssets={state.mediaAssets}
-        onAddAssets={(newAssets) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: [...prev.mediaAssets, ...newAssets],
-          }))
-        }
-        onUpdateAsset={(assetId, patch) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: prev.mediaAssets.map((a) =>
-              a.id === assetId ? { ...a, ...patch } : a
-            ),
-          }))
-        }
-        onRemoveAsset={(assetId) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
-          }))
-        }
-        onCreateDispute={handleCreateDisputeProtocol}
-        onUpdateDispute={handleUpdateDisputeProtocol}
-        onResolveDispute={handleResolveDisputeProtocol}
-        onOpenManuscriptModal={() => {
-          setManuscriptTargetItem(null);
-          setManuscriptModalOpen(true);
-        }}
-        onNotify={notify}
-        onClose={() => setDisputeTargetDealId(null)}
-      />
+        {disputeDeal && (
+          <DisputeProtocolModal
+            t={t}
+            currency={state.currency}
+            deal={disputeDeal}
+            existingDispute={activeDisputeForDeal}
+            ocrReports={state.ocrReports}
+            manuscriptChecks={state.manuscriptChecks}
+            mediaAssets={state.mediaAssets}
+            onAddAssets={(newAssets) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: [...prev.mediaAssets, ...newAssets],
+              }))
+            }
+            onUpdateAsset={(assetId, patch) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.map((a) =>
+                  a.id === assetId ? { ...a, ...patch } : a
+                ),
+              }))
+            }
+            onRemoveAsset={(assetId) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
+              }))
+            }
+            onCreateDispute={handleCreateDisputeProtocol}
+            onUpdateDispute={handleUpdateDisputeProtocol}
+            onResolveDispute={handleResolveDisputeProtocol}
+            onOpenManuscriptModal={() => {
+              setManuscriptTargetItem(null);
+              setManuscriptModalOpen(true);
+            }}
+            onNotify={notify}
+            onClose={() => setDisputeTargetDealId(null)}
+          />
+        )}
 
-      <ManuscriptCheckModal
-        t={t}
-        isOpen={manuscriptModalOpen}
-        onClose={() => {
-          setManuscriptModalOpen(false);
-          setManuscriptTargetItem(null);
-        }}
-        storeId={state.storeProfile.id}
-        items={state.items}
-        targetItem={manuscriptTargetItem}
-        mediaAssets={state.mediaAssets}
-        savedReports={state.manuscriptChecks}
-        onAddAssets={(newAssets) =>
-          setState((prev) => ({ ...prev, mediaAssets: [...prev.mediaAssets, ...newAssets] }))
-        }
-        onUpdateAsset={(assetId, patch) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: prev.mediaAssets.map((a) => (a.id === assetId ? { ...a, ...patch } : a)),
-          }))
-        }
-        onRemoveAsset={(assetId) =>
-          setState((prev) => ({
-            ...prev,
-            mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
-          }))
-        }
-        onSaveReport={handleSaveManuscriptCheck}
-        onAttachToRegistry={handleAttachManuscriptToRegistry}
-        onNotify={notify}
-      />
+        {manuscriptModalOpen && (
+          <ManuscriptCheckModal
+            t={t}
+            isOpen={manuscriptModalOpen}
+            onClose={() => {
+              setManuscriptModalOpen(false);
+              setManuscriptTargetItem(null);
+            }}
+            storeId={state.storeProfile.id}
+            items={state.items}
+            targetItem={manuscriptTargetItem}
+            mediaAssets={state.mediaAssets}
+            savedReports={state.manuscriptChecks}
+            onAddAssets={(newAssets) =>
+              setState((prev) => ({ ...prev, mediaAssets: [...prev.mediaAssets, ...newAssets] }))
+            }
+            onUpdateAsset={(assetId, patch) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.map((a) => (a.id === assetId ? { ...a, ...patch } : a)),
+              }))
+            }
+            onRemoveAsset={(assetId) =>
+              setState((prev) => ({
+                ...prev,
+                mediaAssets: prev.mediaAssets.filter((a) => a.id !== assetId),
+              }))
+            }
+            onSaveReport={handleSaveManuscriptCheck}
+            onAttachToRegistry={handleAttachManuscriptToRegistry}
+            onNotify={notify}
+          />
+        )}
 
-      <NotificationCenterDrawer
-        t={t}
-        open={notificationsOpen}
-        notifications={liveNotifications}
-        onClose={() => setNotificationsOpen(false)}
-        onSelectTab={setActiveTab}
-      />
+        {notificationsOpen && (
+          <NotificationCenterDrawer
+            t={t}
+            open={notificationsOpen}
+            notifications={liveNotifications}
+            onClose={() => setNotificationsOpen(false)}
+            onSelectTab={setActiveTab}
+          />
+        )}
 
-      <SchemaBuilderModal
-        open={schemaBuilderOpen}
-        onClose={() => setSchemaBuilderOpen(false)}
-        t={t}
-        language={state.language}
-        initialRole={schemaBuilderRole}
-        schemasByRole={state.customSchemasByRole}
-        onUpdateRoleSchema={(role: BusinessRole, updated: CustomRoleSchema) =>
-          setState((prev) => ({
-            ...prev,
-            customSchemasByRole: { ...prev.customSchemasByRole, [role]: updated },
-          }))
-        }
-        onNotify={notify}
-      />
+        {schemaBuilderOpen && (
+          <SchemaBuilderModal
+            open={schemaBuilderOpen}
+            onClose={() => setSchemaBuilderOpen(false)}
+            t={t}
+            language={state.language}
+            initialRole={schemaBuilderRole}
+            schemasByRole={state.customSchemasByRole}
+            onUpdateRoleSchema={(role: BusinessRole, updated: CustomRoleSchema) =>
+              setState((prev) => ({
+                ...prev,
+                customSchemasByRole: { ...prev.customSchemasByRole, [role]: updated },
+              }))
+            }
+            onNotify={notify}
+          />
+        )}
+      </Suspense>
 
       <ToastStack
         toasts={toasts}

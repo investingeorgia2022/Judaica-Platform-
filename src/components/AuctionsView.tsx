@@ -281,7 +281,7 @@ export function AuctionsView({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-slate-950 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400">
+                    <span className="rounded-md bg-slate-950 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400" dir="ltr">
                       {lot.id}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
@@ -312,20 +312,20 @@ export function AuctionsView({
                 {/* Price Metrics */}
                 <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
                   <div>
-                    <div className="text-[11px] text-slate-500">Current Top</div>
-                    <div className="text-sm font-bold text-slate-950 tabular-nums">
+                    <div className="text-[11px] text-slate-500">{t.aucCurrentTopLabel}</div>
+                    <div className="text-sm font-bold text-slate-950 tabular-nums" dir="ltr">
                       {formatMoneyFromUSD(lot.currentTopBidUSD, currency)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Min Increment</div>
-                    <div className="font-semibold text-slate-800 tabular-nums">
+                    <div className="text-[11px] text-slate-500">{t.aucMinIncLabel}</div>
+                    <div className="font-semibold text-slate-800 tabular-nums" dir="ltr">
                       +{formatMoneyFromUSD(lot.minIncrementUSD, currency)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Buy Now</div>
-                    <div className="font-semibold text-emerald-700 tabular-nums">
+                    <div className="text-[11px] text-slate-500">{t.aucBuyNowLabel}</div>
+                    <div className="font-semibold text-emerald-700 tabular-nums" dir="ltr">
                       {lot.buyNowUSD ? formatMoneyFromUSD(lot.buyNowUSD, currency) : '—'}
                     </div>
                   </div>
@@ -388,8 +388,8 @@ export function AuctionsView({
                       onClick={() => onNavigateTab('escrow')}
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800"
                     >
-                      <span>Open Escrow</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <span>{t.aucOpenEscrowBtn}</span>
+                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                     </button>
                   </div>
                 ) : (
@@ -527,7 +527,7 @@ export function AuctionsView({
                         {comp.scriptOrMaterial} · {comp.sampleCount} comps
                       </span>
                     </div>
-                    <div className="font-mono text-[11px] font-semibold text-indigo-800 tabular-nums">
+                    <div className="font-mono text-[11px] font-semibold text-indigo-800 tabular-nums" dir="ltr">
                       {formatMoneyFromUSD(comp.minUSD, currency)} –{' '}
                       <strong>{formatMoneyFromUSD(comp.medianUSD, currency)}</strong> –{' '}
                       {formatMoneyFromUSD(comp.maxUSD, currency)}

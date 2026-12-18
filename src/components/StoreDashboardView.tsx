@@ -31,6 +31,7 @@ import type {
   Department,
   EscrowDeal,
   HolidayKey,
+  IndependentSpecialist,
   InsuranceQuote,
   InventoryStatus,
   JudaicaCategory,
@@ -49,6 +50,7 @@ import type {
   TorahCampaign,
 } from '../types';
 import type { TranslationDict } from '../i18n/translations';
+import { SEED_SPECIALISTS } from '../data/seedData';
 import { formatMoneyFromUSD } from '../utils/currency';
 import { exportRowsToCsv } from '../utils/csvExport';
 import { formatBytes } from '../utils/imageProcessor';
@@ -67,7 +69,7 @@ import {
   getActiveFieldsForRole,
   resolveTrilingualLabel,
 } from '../services/schemaBuilderService';
-import { findCatalogStolenCollisions } from '../services/trustService';
+import { canAssignInspector, findCatalogStolenCollisions } from '../services/trustService';
 import { MediaUploadManager } from './MediaUploadManager';
 import { ItemVisualFrame } from './ArtworkRenderer';
 import { InsuranceCalculator } from './InsuranceCalculator';
@@ -91,6 +93,7 @@ interface StoreDashboardViewProps {
   torahCampaigns: TorahCampaign[];
   storeSchema: CustomRoleSchema;
   stolenAlerts?: StolenScrollAlert[];
+  specialists?: IndependentSpecialist[];
   ocrPrefillDraft?: OcrVerificationResult | null;
   onClearOcrPrefill?: () => void;
   onUpdateStoreProfile: (patch: Partial<StoreProfile>) => void;
@@ -98,6 +101,7 @@ interface StoreDashboardViewProps {
   onUpdateMarketItem: (itemId: string, patch: Partial<MarketItem>) => void;
   onAdvanceProof: (dealId: string, nextProof: CustomProofStatus) => void;
   onMarkShipped: (dealId: string, trackingCode: string, insuranceQuote?: InsuranceQuote) => void;
+  onAssignInspector?: (dealId: string, inspectorId: string, inspectorLabel: string) => void;
   onOpenDispute: (dealId: string, reason: string) => void;
   onOpenDisputeProtocol: (deal: EscrowDeal) => void;
   onAddCoupon: (coupon: StoreCoupon) => void;
@@ -148,6 +152,7 @@ export function StoreDashboardView({
   torahCampaigns,
   storeSchema,
   stolenAlerts = [],
+  specialists = SEED_SPECIALISTS,
   ocrPrefillDraft,
   onClearOcrPrefill,
   onUpdateStoreProfile,
@@ -155,6 +160,7 @@ export function StoreDashboardView({
   onUpdateMarketItem,
   onAdvanceProof,
   onMarkShipped,
+  onAssignInspector,
   onOpenDisputeProtocol,
   onAddCoupon,
   onToggleCoupon,
@@ -221,6 +227,7 @@ export function StoreDashboardView({
 
   // Orders fulfillment state
   const [trackingMap, setTrackingMap] = useState<Record<string, string>>({});
+  const [inspectorMap, setInspectorMap] = useState<Record<string, string>>({});
   const [packingSlipDeal, setPackingSlipDeal] = useState<EscrowDeal | null>(null);
 
   // Coupon creation state
@@ -610,7 +617,8 @@ export function StoreDashboardView({
               </p>
               <p className="mt-1 text-[11px] text-slate-500 tabular-nums" dir="ltr">
                 STaM {formatMoneyFromUSD(financials.stamGrossUSD, currency)} · Judaica{' '}
-                {formatMoneyFromUSD(financials.judaicaGrossUSD, currency)}
+                {formatMoneyFromUSD(financials.judaicaGrossUSD, currency)} · Services{' '}
+                {formatMoneyFromUSD(financials.serviceGrossUSD, currency)}
               </p>
             </div>
 
@@ -1227,6 +1235,91 @@ export function StoreDashboardView({
                   </div>
                 </div>
               )}
+
+              {(() => {
+                const isActive =
+                  deal.status === 'inEscrow' ||
+                  deal.status === 'shipped' ||
+                  deal.status === 'inspection';
+                if (!isActive && !deal.assignedInspectorId) return null;
+                const selectedId =
+                  inspectorMap[deal.id] ??
+                  deal.assignedInspectorId ??
+                  specialists[0]?.entityId ??
+                  '';
+                const selectedSpec = specialists.find((s) => s.entityId === selectedId);
+                const selectedLabel =
+                  selectedSpec?.fullName ??
+                  (selectedId === deal.storeId ? `Seller / Self (${deal.storeId})` : selectedId);
+                const coi = selectedId
+                  ? canAssignInspector(deal.storeId, selectedId)
+                  : { allowed: false, reason: 'Select an independent inspector.' };
+
+                return (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                        <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                        <span>{t.escInspectorSectionTitle}</span>
+                      </span>
+                      {deal.assignedInspectorId && (
+                        <span
+                          className="rounded-lg bg-emerald-100 px-2 py-0.5 font-mono-code text-[11px] font-semibold text-emerald-900"
+                          dir="ltr"
+                        >
+                          {t.escAssignedLabel} {deal.assignedInspectorId}
+                        </span>
+                      )}
+                    </div>
+                    {isActive && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={selectedId}
+                          onChange={(e) =>
+                            setInspectorMap((prev) => ({ ...prev, [deal.id]: e.target.value }))
+                          }
+                          className="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                        >
+                          <option value={deal.storeId}>
+                            {t.escSellerSelfLabel} ({deal.storeId}) — COI
+                          </option>
+                          {specialists.map((spec) => (
+                            <option key={spec.id} value={spec.entityId}>
+                              {spec.fullName} ({spec.entityId} · {spec.role})
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!coi.allowed) {
+                              onNotify(
+                                coi.reason || 'Conflict-of-interest lock prevented assignment.',
+                                'error'
+                              );
+                              return;
+                            }
+                            onAssignInspector?.(deal.id, selectedId, selectedLabel);
+                          }}
+                          className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            coi.allowed
+                              ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                              : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
+                          }`}
+                        >
+                          {t.escAssignInspectorBtn}
+                        </button>
+                      </div>
+                    )}
+                    {isActive && !coi.allowed && coi.reason && (
+                      <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-900">
+                        <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                        <span>{coi.reason}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           ))}
         </div>
@@ -2238,8 +2331,11 @@ export function StoreDashboardView({
               <p>
                 <strong>Item:</strong> {packingSlipDeal.itemTitle}
               </p>
-              {packingSlipDeal.bundleItems?.map((b, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-3 mt-2">
+              {packingSlipDeal.bundleItems?.map((b) => (
+                <div
+                  key={`${b.itemId}-${b.customSpec?.mode || 'std'}-${b.customSpec?.dedicationText || 'plain'}-${b.qty}`}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 mt-2"
+                >
                   <p className="font-semibold">
                     {b.title} ×{b.qty}
                   </p>
