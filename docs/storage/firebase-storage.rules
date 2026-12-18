@@ -1,0 +1,50 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerUid) {
+      return isSignedIn() && request.auth.uid == ownerUid;
+    }
+
+    function isArbitrator() {
+      return isSignedIn() && request.auth.token.kedushaRole == 'arbitrator';
+    }
+
+    function isValidPublicImage() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(webp|jpeg|png)');
+    }
+
+    function isValidPrivateAsset() {
+      return request.resource.size <= 10 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/(webp|jpeg|png)')
+          || request.resource.contentType == 'application/pdf'
+        );
+    }
+
+    // Public store catalog assets: logos, banners, items, campaigns
+    match /stores/{ownerUid}/{storeId}/public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isOwner(ownerUid) && isValidPublicImage();
+      allow delete: if isOwner(ownerUid);
+    }
+
+    // Private certificates & manuscript scans
+    match /private/{ownerUid}/certificates/{allPaths=**} {
+      allow read: if isOwner(ownerUid) || isArbitrator();
+      allow write: if isOwner(ownerUid) && isValidPrivateAsset();
+      allow delete: if isOwner(ownerUid);
+    }
+
+    // Private dispute evidence
+    match /private/{ownerUid}/disputes/{allPaths=**} {
+      allow read: if isOwner(ownerUid) || isArbitrator();
+      allow write: if isOwner(ownerUid) && isValidPrivateAsset();
+      allow delete: if isOwner(ownerUid);
+    }
+  }
+}

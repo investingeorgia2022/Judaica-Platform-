@@ -1,0 +1,6 @@
+{
+  "name": "KedushaVault",
+  "description": "Private-vault marketplace, luxury Judaica boutique, cryptographic authenticity registry, escrow protection, and merchant storefront suite for STaM sacred scrolls and ceremonial goods.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
